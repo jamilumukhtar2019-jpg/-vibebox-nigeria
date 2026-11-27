@@ -117,7 +117,7 @@ const optionSets=[["8","10","13","5"],["1","2","3","0"],["Piano","Door","Guitar"
 const opts=optionSets[idx];document.getElementById("brain-options").innerHTML=opts.map(v=>`<button class="choice" onclick="checkAnswer(\'${v.toLowerCase()}\')">${v}</button>`).join("");
 document.querySelector(".pink p").textContent=p.q;
 window.revealJoke=function(){document.getElementById("joke-feedback").textContent=dailyContentBank.jokes[idx];done(2)};
-const poll=dailyContentBank.polls[idx];document.querySelector(".blue p").textContent=poll.q;document.querySelectorAll(".choice").forEach((b,i)=>{b.textContent=poll.c[i];b.onclick=function(){vote(this,poll.c[i])}});
+const poll=dailyContentBank.polls[idx];document.querySelector(".blue p").textContent=poll.q;document.querySelectorAll("#poll .choice").forEach((b,i)=>{b.textContent=poll.c[i];b.onclick=function(){vote(this,poll.c[i])}});
 document.querySelector(".green p").textContent=dailyContentBank.facts[idx];
 window.showFact=function(){document.getElementById("fact-feedback").textContent=dailyContentBank.facts[(idx+1)%7];done(5)};
 }
