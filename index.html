@@ -63,7 +63,7 @@ const t=activityTranslations[lang]||activityTranslations.en;const cards=document
 cards.forEach((card,i)=>{card.querySelector(".tag").textContent=t.tags[i];card.querySelector("p").textContent=t.desc[i];});
 const btns=[document.querySelector(".pink button"),document.querySelector(".orange button"),document.querySelector(".purple button"),document.querySelector(".green button")];btns.forEach((b,i)=>b.textContent=t.buttons[i]);
 document.getElementById("states").placeholder=t.placeholders[1];
-document.querySelectorAll(".choice").forEach((b,i)=>b.textContent=t.choices[i]);
+document.querySelectorAll("#poll .choice").forEach((b,i)=>b.textContent=t.choices[i]);
 document.getElementById("daily-go").textContent=t.dailyBtn;document.querySelector(".daily-share").textContent=t.dailyShare;
 document.getElementById("progress-label").textContent=completed.size+" of 5 "+t.progress;
 }
