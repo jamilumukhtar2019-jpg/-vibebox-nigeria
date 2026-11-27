@@ -65,6 +65,59 @@ document.getElementById("progress-label").textContent=completed.size+" of 5 "+t.
 document.getElementById("language").addEventListener("change",e=>translateActivities(e.target.value));
 translateActivities(document.getElementById("language").value);
 
+
+// VIBEBOX Daily Content Engine: a fresh set of English activities each day.
+const dailyContentBank={
+puzzles:[
+{q:"A danfo has 8 passengers. Three get down, then five enter. How many are inside?",a:"10",hint:"Start with 8, subtract 3, then add 5."},
+{q:"You have 3 oranges and take away 2. How many oranges do YOU have?",a:"2",hint:"You took two oranges, so you have two."},
+{q:"What has keys but cannot open a door?",a:"piano",hint:"Think of a musical instrument."},
+{q:"What gets wetter the more it dries?",a:"towel",hint:"You use it after bathing."},
+{q:"If two is company and three is a crowd, what are four and five?",a:"9",hint:"Add four and five."},
+{q:"What has a head and a tail but no body?",a:"coin",hint:"You can flip it."},
+{q:"A farmer has 10 goats. All but 3 run away. How many remain?",a:"3",hint:"All but three means three stay."}
+],
+jokes:[
+"…your “I’m outside” has entered its third business day. 😂",
+"…the transport fare is still negotiating like it's a peace treaty. 😂",
+"…your battery is the only one truly ready to leave. 😂",
+"…the GPS is confused, but the confidence is 100%. 😂",
+"…the person waiting has started a new chapter of their life. 😂",
+"…the ‘five minutes’ has its own calendar. 😂",
+"…the driver is now part of the family group chat. 😂"
+],
+polls:[
+{q:"Which one tests your patience more?",c:["NEPA taking light","Food delivery delay","Network disappearing"]},
+{q:"Which Nigerian weekend plan wins?",c:["Sleep all day","Visit friends","Go out and explore"]},
+{q:"Which is harder to ignore?",c:["A ringing phone","A hungry stomach","A WhatsApp notification"]},
+{q:"Which superpower would you choose?",c:["Free transport","Unlimited data","Food that never finishes"]},
+{q:"Which is the ultimate Nigerian soundtrack?",c:["Generator hum","Neighbour's music","Street hawker calls"]},
+{q:"Which one would you rather have for a month?",c:["No traffic","Free data","Free meals"]},
+{q:"What makes a day instantly better?",c:["Good news","Unexpected money","A great meal"]}
+],
+facts:[
+"Nigeria has 36 states and the Federal Capital Territory (FCT). 🇳🇬",
+"Zuma Rock is a large monolith located near Abuja, along the Abuja–Kaduna highway. 🌍",
+"Anambra's name is linked to the Omambala River, also known as Anambra River. 🌊",
+"Cross River State is home to Nigeria's famous annual Calabar Carnival. 🎉",
+"Yankari Game Reserve in Bauchi State is known for its wildlife and warm springs. 🐘",
+"Osun-Osogbo Sacred Grove is a UNESCO World Heritage Site. 🌳",
+"Idanre Hills in Ondo State is a landscape of hills and historic settlements. ⛰️"
+]};
+function applyDailyContent(){
+if(document.getElementById("language").value!=="en")return;
+const idx=((dayNumber()%7)+7)%7, p=dailyContentBank.puzzles[idx];
+document.querySelector(".pink p").textContent=p.q;
+document.getElementById("answer").placeholder="Your answer…";
+window.checkAnswer=function(){const v=document.getElementById("answer").value.trim().toLowerCase(),f=document.getElementById("answer-feedback");if(v===p.a){f.textContent="Correct! 🎉 "+p.hint;done(1)}else f.textContent="Not quite. "+p.hint+" Try again!"};
+window.revealJoke=function(){document.getElementById("joke-feedback").textContent=dailyContentBank.jokes[idx];done(2)};
+const poll=dailyContentBank.polls[idx];document.querySelector(".blue p").textContent=poll.q;document.querySelectorAll(".choice").forEach((b,i)=>{b.textContent=poll.c[i];b.onclick=function(){vote(this,poll.c[i])}});
+document.querySelector(".green p").textContent=dailyContentBank.facts[idx];
+window.showFact=function(){document.getElementById("fact-feedback").textContent=dailyContentBank.facts[(idx+1)%7];done(5)};
+}
+document.getElementById("language").addEventListener("change",()=>applyDailyContent());
+applyDailyContent();
+
 // VIBEBOX Daily Surprise rotation and shareable daily content
 const dailySurprises=[{title:"Brain twist of the day",sub:"Try today\u0027s brain teaser and see if you can beat it.",target:"answer"},{title:"Laugh break mission",sub:"Unlock today\u0027s Naija-flavoured punchline.",target:"joke-feedback"},{title:"Friendly debate",sub:"Cast your vote and settle today\u0027s debate.",target:"poll"},{title:"Five-state sprint",sub:"Challenge yourself to name five Nigerian states.",target:"states"},{title:"Pocket discovery",sub:"Pick up a new fact for today.",target:"fact-feedback"}];
 function dayNumber(){const now=new Date();return Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000)}
