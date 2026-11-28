@@ -25,6 +25,8 @@
 .home-mix-section{margin:26px 0;padding:20px;background:#101c35;border-radius:22px;color:#fff}.home-mix-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.home-mix-card{padding:16px;border-radius:16px;color:#101c35;background:#d8ff58;min-height:175px}.home-mix-card:nth-child(2){background:#ffad58}.home-mix-card:nth-child(3){background:#83d8ff}.home-mix-card:nth-child(4){background:#ff8fc4}.home-mix-card span{font-size:27px}.home-mix-card h3{margin:8px 0 5px}.home-mix-card p{font-size:13px;min-height:38px}.home-mix-card button{border:0;border-radius:10px;background:#101c35;color:#fff;font-weight:850;padding:9px 12px;cursor:pointer}.social-composer .composer-bottom small{line-height:1.5}@media(max-width:760px){.home-mix-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.home-mix-card{padding:12px}}
 
 .nav-notification-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:#ff6b6b;color:#fff;font-size:10px;font-weight:950;margin-left:3px}.notification-item{padding:14px;border-radius:14px;background:#fff;color:#101c35;margin:10px 0;border:1px solid #e3e8f0}.notification-item small{display:block;color:#64748b;margin-top:5px}.post-photo-preview{display:block;max-width:100%;max-height:360px;object-fit:contain;border-radius:14px;margin:10px 0;background:#e9edf4}.post-video-preview{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin:10px 0;background:#101c35}
+
+.feed-filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}.feed-filter{border:1px solid #dce3ef;background:#fff;color:#101c35;border-radius:999px;padding:9px 13px;font-weight:800;cursor:pointer}.feed-filter.active{background:#d8ff58;border-color:#d8ff58}.post-native-video{width:100%;max-height:420px;border-radius:14px;background:#101c35;margin:10px 0}
 </style>
 </head>
 <body>
@@ -47,7 +49,7 @@
  <div class="composer-bottom"><small>For photos, videos and songs, paste a public link. Direct uploads will be added when affordable storage is available.</small><button type="button" class="action" id="home-publish-post">Post now</button></div>
  <p id="home-post-status" role="status" class="media-note"></p>
 </section>
-<section class="social-feed-section"><div class="feed-heading"><div><h2>VIBEBOX Feed</h2><p>Fresh posts, photos, videos and conversations from members</p></div><span class="feed-live">● COMMUNITY</span></div><div id="home-social-feed" aria-live="polite"><p>Loading community posts…</p></div></section>
+<section class="social-feed-section"><div class="feed-heading"><div><h2>VIBEBOX Feed</h2><p>Fresh posts, photos, videos and conversations from members</p></div><span class="feed-live">● COMMUNITY</span></div><div class="feed-filter-bar" id="home-feed-filters" aria-label="Filter feed"><button type="button" class="feed-filter active" data-feed-filter="all">✨ All</button><button type="button" class="feed-filter" data-feed-filter="photo">🖼️ Photos</button><button type="button" class="feed-filter" data-feed-filter="video">🎬 Videos</button><button type="button" class="feed-filter" data-feed-filter="song">🎵 Music</button><button type="button" class="feed-filter" data-feed-filter="text">📝 Text</button></div><div id="home-social-feed" aria-live="polite"><p>Loading community posts…</p></div></section>
 <section class="home-mix-section"><div class="feed-heading"><div><h2>🎮 Take a quick game break</h2><p>Play a little between the posts and videos.</p></div><button class="daily-go" type="button" onclick="showVibePage('games')">All games</button></div><div class="home-mix-grid">
 <article class="home-mix-card mix-tap"><span>⚡</span><h3>Tap Rush</h3><p>How fast can you tap in 10 seconds?</p><button type="button" onclick="showVibePage('games')">Play now</button></article>
 <article class="home-mix-card mix-guess"><span>🔢</span><h3>Guess the Number</h3><p>Find the hidden number in five tries.</p><button type="button" onclick="showVibePage('games')">Play now</button></article>
@@ -532,12 +534,16 @@ onAuthStateChanged(auth, async (user) => {
   catch (error) { console.error("VIBEBOX anonymous sign-in error:", error); sayAccount("Community sign-in failed. Refresh and try again."); }
 });
 
+let homeFeedFilter="all";
+document.getElementById("home-feed-filters")?.addEventListener("click",e=>{const btn=e.target.closest("[data-feed-filter]");if(!btn)return;homeFeedFilter=btn.dataset.feedFilter;document.querySelectorAll("#home-feed-filters .feed-filter").forEach(x=>x.classList.toggle("active",x===btn));if(window.latestVibePosts)renderSocialFeed(window.latestVibePosts);});
 function renderSocialFeed(posts) {
+ window.latestVibePosts=posts;
  const targets=["home-social-feed","community-feed"];
  targets.forEach(targetId=>{
   const feed=document.getElementById(targetId);if(!feed)return;feed.replaceChildren();
-  if(!posts.length){const empty=document.createElement("div");empty.className="feed-empty";empty.textContent="No community posts yet. Be the first to share something!";feed.appendChild(empty);return;}
-  posts.slice(0,40).forEach(post=>{
+  const visiblePosts=targetId==="home-social-feed"&&homeFeedFilter!=="all"?posts.filter(p=>homeFeedFilter==="text"?!p.mediaUrl:(p.mediaType||"text")===homeFeedFilter):posts;
+  if(!visiblePosts.length){const empty=document.createElement("div");empty.className="feed-empty";empty.textContent=posts.length?"No posts in this category yet. Try another filter.":"No community posts yet. Be the first to share something!";feed.appendChild(empty);return;}
+  visiblePosts.slice(0,40).forEach(post=>{
    const card=document.createElement("article");card.className="social-post-card";
    const authorRow=document.createElement("div");authorRow.className="social-post-author";
    const avatar=document.createElement("div");avatar.className="social-post-avatar";avatar.textContent=post.avatar||"😀";
@@ -545,7 +551,7 @@ function renderSocialFeed(posts) {
    if(post.message){const body=document.createElement("p");body.className="post-text";body.textContent=post.message;card.append(body);}
    if(post.mediaUrl){
     if(post.mediaType==="photo"){const img=document.createElement("img");img.className="post-photo-preview";img.src=post.mediaUrl;img.alt="Photo shared by "+(post.author||"a VIBEBOX member");img.loading="lazy";img.onerror=()=>{img.remove();};card.append(img);}
-    else if(post.mediaType==="video"){let videoId="";try{const u=new URL(post.mediaUrl);if(u.hostname==="youtu.be")videoId=u.pathname.slice(1);else if(["youtube.com","www.youtube.com","m.youtube.com"].includes(u.hostname)){videoId=u.searchParams.get("v")||((u.pathname.match(/\/embed\/([^/]+)/)||[])[1]||"");}}catch(e){}if(videoId&&/^[A-Za-z0-9_-]{6,20}$/.test(videoId)){const frame=document.createElement("iframe");frame.className="post-video-preview";frame.src="https://www.youtube-nocookie.com/embed/"+videoId;frame.title="Video shared by "+(post.author||"a VIBEBOX member");frame.loading="lazy";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;card.append(frame);}}
+    else if(post.mediaType==="video"){let videoId="",directVideo=false;try{const u=new URL(post.mediaUrl);if(/\.(mp4|webm|ogg)(\?.*)?$/i.test(u.pathname+u.search))directVideo=true;else if(u.hostname==="youtu.be")videoId=u.pathname.slice(1);else if(["youtube.com","www.youtube.com","m.youtube.com"].includes(u.hostname)){videoId=u.searchParams.get("v")||((u.pathname.match(/\/embed\/([^/]+)/)||[])[1]||"");}}catch(e){}if(directVideo){const player=document.createElement("video");player.className="post-native-video";player.src=post.mediaUrl;player.controls=true;player.playsInline=true;player.preload="metadata";card.append(player);}else if(videoId&&/^[A-Za-z0-9_-]{6,20}$/.test(videoId)){const frame=document.createElement("iframe");frame.className="post-video-preview";frame.src="https://www.youtube-nocookie.com/embed/"+videoId;frame.title="Video shared by "+(post.author||"a VIBEBOX member");frame.loading="lazy";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;card.append(frame);}}
     const link=document.createElement("a");link.className="post-media";link.href=post.mediaUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent=post.mediaType==="photo"?"🖼️ Open photo":post.mediaType==="video"?"🎬 Watch video":post.mediaType==="song"?"🎵 Listen to song":"↗ Open media";card.append(link);
    }
    const actions=document.createElement("div");actions.className="post-actions";const likes=post.likes?Object.keys(post.likes).length:0;
