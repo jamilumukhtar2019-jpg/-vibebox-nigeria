@@ -964,6 +964,100 @@ if (typeof window.vibeboxLogin !== "function") {
     }
   };
 }
+
+// Independent account-button handlers. These run even if the main app module fails.
+(function () {
+  let accountPromise;
+  async function getAccountServices() {
+    if (!accountPromise) accountPromise = (async () => {
+      const appSdk = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
+      const authSdk = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
+      const dbSdk = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js");
+      const config = {
+        apiKey: "AIzaSyBsX-Ly_SLRySOjx8ERanWmoB_pWE2Fcps",
+        authDomain: "vibebox-nigeria.firebaseapp.com",
+        databaseURL: "https://vibebox-nigeria-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "vibebox-nigeria",
+        storageBucket: "vibebox-nigeria.firebasestorage.app",
+        messagingSenderId: "585386703481",
+        appId: "1:585386703481:web:5cd42334320c4ace7672a8"
+      };
+      const app = appSdk.getApps().length ? appSdk.getApp() : appSdk.initializeApp(config);
+      return { authSdk, dbSdk, auth: authSdk.getAuth(app), db: dbSdk.getDatabase(app) };
+    })();
+    return accountPromise;
+  }
+  const say = value => {
+    document.querySelectorAll('[id="account-message"]').forEach(el => el.textContent = value);
+  };
+  document.addEventListener("click", async function (event) {
+    const button = event.target && event.target.closest
+      ? event.target.closest("#account-register, #account-google") : null;
+    if (!button) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      say("Connecting securely…");
+      const { authSdk, dbSdk, auth, db } = await getAccountServices();
+      if (button.id === "account-register") {
+        const name = document.getElementById("account-name")?.value.trim();
+        const email = document.getElementById("account-email")?.value.trim();
+        const password = document.getElementById("account-password")?.value || "";
+        if (!name || !email || password.length < 6) {
+          say("Enter your name, a valid email and a password of at least 6 characters.");
+          return;
+        }
+        say("Creating your account…");
+        const result = await authSdk.createUserWithEmailAndPassword(auth, email, password);
+        try { await authSdk.updateProfile(result.user, { displayName: name }); } catch (e) { console.warn(e); }
+        try {
+          await dbSdk.set(dbSdk.ref(db, "profiles/" + result.user.uid), {
+            uid: result.user.uid, displayName: name, email: result.user.email || email,
+            avatar: "😀", updatedAt: Date.now()
+          });
+        } catch (e) { console.warn("Profile save did not complete:", e); }
+        say("Account created successfully. Welcome to VIBEBOX, " + name + "!");
+        location.reload();
+      } else {
+        say("Opening Google sign-in…");
+        const provider = new authSdk.GoogleAuthProvider();
+        try {
+          await authSdk.signInWithPopup(auth, provider);
+          say("Google sign-in successful!");
+          location.reload();
+        } catch (error) {
+          if (["auth/popup-blocked", "auth/popup-closed-by-user", "auth/operation-not-supported-in-this-environment"].includes(error.code)) {
+            say("Redirecting to Google…");
+            await authSdk.signInWithRedirect(auth, provider);
+          } else throw error;
+        }
+      }
+    } catch (error) {
+      console.error("VIBEBOX account action failed:", error);
+      const messages = {
+        "auth/email-already-in-use":"This email already has an account. Please sign in.",
+        "auth/weak-password":"Choose a password with at least 6 characters.",
+        "auth/invalid-email":"Enter a valid email address.",
+        "auth/operation-not-allowed":"This sign-in method is disabled in Firebase Authentication.",
+        "auth/unauthorized-domain":"This website domain is not authorised in Firebase Authentication.",
+        "auth/network-request-failed":"Network problem. Check your internet connection."
+      };
+      say(messages[error.code] || ("Could not continue: " + (error.code || error.message)));
+    } finally {
+      button.disabled = false;
+    }
+  }, true);
+  getAccountServices().then(({authSdk,auth}) => {
+    authSdk.getRedirectResult(auth).then(result => {
+      if (result && result.user) { say("Google sign-in successful!"); location.reload(); }
+    }).catch(error => {
+      console.error("Google redirect result:", error);
+      say("Google sign-in failed: " + (error.code || error.message));
+    });
+  }).catch(error => console.error("VIBEBOX account service setup:", error));
+})();
 </script>
 <!-- syntax-check trigger -->
 <script>
