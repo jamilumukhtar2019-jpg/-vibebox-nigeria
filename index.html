@@ -1805,14 +1805,16 @@ async function vbExportEditedVideo(){
    mix.stream.getAudioTracks().forEach(t=>stream.addTrack(t));await audioCtx.resume();
   }
   const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(x=>MediaRecorder.isTypeSupported(x))||"";
-  const chunks=[],rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+  const chunks=[],rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),firedSfx=new Set();
   const finished=new Promise((resolve,reject)=>{rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.onerror=()=>reject(Error("Export recording failed"));rec.onstop=()=>resolve(new Blob(chunks,{type:rec.mimeType||"video/webm"}));});
   let raf=0,done=false;const draw=()=>{if(done)return;if(video.readyState>=2)vbRenderCanvasFrame(ctx,video,w,h);raf=requestAnimationFrame(draw);};
   video.pause();video.currentTime=start;await new Promise(resolve=>{const fn=()=>{video.removeEventListener("seeked",fn);resolve();};video.addEventListener("seeked",fn,{once:true});setTimeout(resolve,900);});
   video.playbackRate=speed;video.muted=false;
   const music=document.getElementById("vb-edit-music-preview");if(vbCameraMusicFile){music.currentTime=0;music.volume=Number(document.getElementById("vb-music-volume").value);await music.play().catch(()=>{});}
   rec.start(250);draw();await video.play();status.textContent="Exporting edited video… keep this screen open.";
-  await new Promise(resolve=>{const check=()=>{if(video.currentTime>=end||video.ended){resolve();return;}setTimeout(check,120);};check();});
+  await new Promise(resolve=>{const check=()=>{
+  if(audioCtx&&mix){vbSfxQueue.forEach((item,index)=>{if(!firedSfx.has(index)&&item.time>=start&&item.time<=end&&video.currentTime>=item.time){firedSfx.add(index);try{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime,kind=item.kind;o.type=kind==="drum"?"triangle":kind==="whoosh"?"sawtooth":"sine";o.frequency.setValueAtTime(kind==="ding"?880:kind==="drum"?95:kind==="whoosh"?220:480,t);o.frequency.exponentialRampToValueAtTime(kind==="whoosh"?70:kind==="pop"?150:kind==="ding"?1320:kind==="drum"?45:600,t+.22);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g);g.connect(mix);o.start(t);o.stop(t+.32);}catch(e){}});});
+  if(video.currentTime>=end||video.ended){resolve();return;}setTimeout(check,100);};check();});
   done=true;cancelAnimationFrame(raf);rec.stop();video.pause();music.pause();video.playbackRate=1;
   const blob=await finished;if(!blob.size)throw Error("The exported video was empty.");
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="vibebox-edited-video.webm";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
