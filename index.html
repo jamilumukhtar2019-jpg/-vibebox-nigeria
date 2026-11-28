@@ -207,7 +207,9 @@ body{background:#fff;color:#18243b}
 .post-comments-list{padding:7px 10px;background:#f8fafc;border-radius:12px;margin-top:10px}
 .post-comments-list p{margin:6px 0;line-height:1.4}
 @media(max-width:420px){.social-post-card{padding:15px}.post-actions button{font-size:11px;padding:9px 7px}}
-.member-search-result{background:#f6f8fc;border:1px solid #e1e7f0;border-radius:15px;padding:14px}.member-search-result .member-search-meta{color:#64748b;font-size:12px;margin:5px 0 10px;overflow-wrap:anywhere}.profile-upgrade-links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.profile-upgrade-links a{background:#d8ff58;color:#101c35;padding:9px 12px;border-radius:11px;text-decoration:none;font-weight:850}</style>
+.member-search-result{background:#f6f8fc;border:1px solid #e1e7f0;border-radius:15px;padding:14px}.member-search-result .member-search-meta{color:#64748b;font-size:12px;margin:5px 0 10px;overflow-wrap:anywhere}.profile-upgrade-links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.profile-upgrade-links a{background:#d8ff58;color:#101c35;padding:9px 12px;border-radius:11px;text-decoration:none;font-weight:850}
+.profile-stat{background:#eef3fa;border-radius:14px;padding:12px 18px;min-width:90px;display:flex;flex-direction:column}.profile-stat strong{font-size:24px}.profile-stat small{color:#68758a}.profile-tab{border:1px solid #dce3ef;background:#f4f6fb;color:#18243b;border-radius:12px;padding:10px 13px;font-weight:850;cursor:pointer;white-space:nowrap}.profile-tab.active{background:#101c35;color:#d8ff58}.profile-showcase .social-post-card{margin:9px 0}
+</style>
 </head>
 <body>
 <header class="top"><nav class="nav"><div class="brand">VIBE<span>BOX</span> ✦</div><div class="navright"><span class="pill">Naija energy. Every day.</span><select class="lang" id="language" aria-label="Choose language"><option value="en">English</option><option value="ha">Hausa</option><option value="yo">Yorùbá</option><option value="ig">Igbo</option></select></div></nav>
@@ -270,7 +272,12 @@ body{background:#fff;color:#18243b}
       <div class="profile-avatar-stage"><img id="account-avatar" alt="Member profile avatar" width="116" height="116" hidden><span id="account-avatar-emoji">😀</span></div>
       <div class="profile-hero-details"><strong id="account-display-name"></strong><div id="account-user-email" style="color:#c7cee0;font-size:13px"></div><div id="account-user-handle" style="color:#d8ff58;font-size:13px"></div><p id="profile-bio-preview" style="color:#d8deeb;margin:8px 0 0"></p></div>
     </div>
-    <h3 style="margin:20px 0 8px">Edit your member profile</h3>
+    <div class="profile-showcase" style="margin:18px 0;background:#fff;color:#18243b;border-radius:20px;padding:17px">
+<div class="profile-stat-row" style="display:flex;gap:12px;flex-wrap:wrap"><div class="profile-stat"><strong id="profile-friends-count">0</strong><small>Friends</small></div><div class="profile-stat"><strong id="profile-followers-count">—</strong><small>Followers</small></div><div class="profile-stat"><strong id="profile-post-count">0</strong><small>Posts</small></div></div>
+<div class="profile-tabs" style="display:flex;gap:8px;overflow-x:auto;margin:16px 0"><button type="button" class="profile-tab active" data-profile-tab="posts">📝 Posts</button><button type="button" class="profile-tab" data-profile-tab="reels">🎬 Reels</button><button type="button" class="profile-tab" data-profile-tab="gallery">🖼️ Gallery</button><button type="button" class="profile-tab" data-profile-tab="documents">📄 Documents</button></div>
+<div id="profile-showcase-content"><p class="feed-empty">Your posts, reels, pictures and public links will appear here.</p></div>
+<p class="small-note" style="color:#68758a">Reels and gallery currently display posts shared to VIBEBOX with media links. Direct uploads will be added when storage is available.</p>
+</div><h3 style="margin:20px 0 8px">Edit your member profile</h3>
     <label for="profile-username" style="display:block;margin:10px 0 5px;font-weight:800">Username</label>
     <input id="profile-username" maxlength="20" placeholder="e.g. vibe_creator" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:9px">
     <label for="profile-bio" style="display:block;margin:8px 0 5px;font-weight:800">About me</label>
@@ -821,10 +828,14 @@ document.getElementById("community-create-button")?.addEventListener("click",asy
  try{await push(postsRef,{postType:"community",communityName:name,message:about,author:auth.currentUser.displayName||"VIBEBOX member",uid:auth.currentUser.uid,createdAt:Date.now()});document.getElementById("community-create-name").value="";document.getElementById("community-create-about").value="";status.textContent="Your community has been created and listed below!";}
  catch(e){status.textContent="Could not create community. Please try again.";}
 });
-function startCommunityFeedListener() {
+
+let activeProfileTab="posts";
+function renderProfileShowcase(posts){const box=document.getElementById("profile-showcase-content");if(!box||!auth.currentUser)return;const uid=auth.currentUser.uid;const own=posts.filter(p=>p.uid===uid&&p.postType!=="story"&&p.postType!=="community");document.getElementById("profile-post-count").textContent=own.length;document.getElementById("profile-friends-count").textContent=Object.keys(acceptedFriends||{}).length;document.getElementById("profile-followers-count").textContent="—";box.replaceChildren();let chosen=own;if(activeProfileTab==="reels")chosen=own.filter(p=>p.mediaType==="video");else if(activeProfileTab==="gallery")chosen=own.filter(p=>p.mediaType==="photo");else if(activeProfileTab==="documents")chosen=own.filter(p=>p.mediaUrl&&(p.mediaType==="link"||p.mediaType==="song")||p.document);if(!chosen.length){const empty=document.createElement("p");empty.className="feed-empty";empty.textContent=activeProfileTab==="reels"?"No reels/videos shared yet.":activeProfileTab==="gallery"?"No photos shared yet.":activeProfileTab==="documents"?"No public links or documents featured yet.":"No posts yet. Share something on the homepage.";box.append(empty);return;}chosen.slice(0,30).forEach(p=>{const card=document.createElement("article");card.className="social-post-card";const h=document.createElement("strong");h.textContent=activeProfileTab==="reels"?"🎬 Video / Reel":activeProfileTab==="gallery"?"🖼️ Photo":"📌 "+(p.mediaType||"Post");card.append(h);if(p.message){const t=document.createElement("p");t.textContent=p.message;card.append(t);}if(p.mediaUrl){const a=document.createElement("a");a.href=p.mediaUrl;a.target="_blank";a.rel="noopener noreferrer";a.textContent=activeProfileTab==="reels"?"▶ Open video":activeProfileTab==="gallery"?"🖼️ View photo":"📄 Open link/document";a.className="post-media";card.append(a);}const date=document.createElement("small");date.textContent=p.createdAt?new Date(p.createdAt).toLocaleDateString():"";card.append(date);box.append(card);});}
+document.getElementById("page-profile")?.addEventListener("click",e=>{const b=e.target.closest("[data-profile-tab]");if(!b)return;activeProfileTab=b.dataset.profileTab;document.querySelectorAll(".profile-tab").forEach(x=>x.classList.toggle("active",x===b));renderProfileShowcase(window.latestVibePosts||[]);});
+\nfunction startCommunityFeedListener() {
  onValue(postsRef,(snapshot)=>{
   const posts=[];snapshot.forEach(child=>posts.push({id:child.key,...child.val()}));
-  posts.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));renderVibeStories(posts);renderSocialFeed(posts.filter(p=>p.postType!=="community"&&p.postType!=="friend_request"&&p.postType!=="message"));renderMemberCommunities(posts);renderNotifications(posts);
+  posts.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));window.latestVibePosts=posts;renderProfileShowcase(posts);renderVibeStories(posts);renderSocialFeed(posts.filter(p=>p.postType!=="community"&&p.postType!=="friend_request"&&p.postType!=="message"));renderMemberCommunities(posts);renderNotifications(posts);
  },error=>{console.error("VIBEBOX feed error:",error);sayAccount("Community feed could not load. Please refresh.");});
 }
 document.getElementById("home-publish-post")?.addEventListener("click",async()=>{
