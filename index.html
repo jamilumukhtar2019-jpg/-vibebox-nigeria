@@ -584,7 +584,7 @@ document.getElementById("help-submit")?.addEventListener("click",async()=>{const
 onAuthStateChanged(auth,user=>{const box=document.getElementById("my-help-reports");if(!box)return;if(!user||user.isAnonymous){box.textContent="Sign in to view your submitted enquiries.";return;}onValue(ref(db,"supportTickets/"+user.uid),snap=>{box.replaceChildren();if(!snap.exists()){box.textContent="No enquiries submitted yet.";return;}snap.forEach(ch=>{const v=ch.val(),item=document.createElement("div");item.style.cssText="padding:12px;border-bottom:1px solid #dfe5ee";const title=document.createElement("strong");title.textContent=v.category||"Enquiry";const desc=document.createElement("p");desc.textContent=v.message||"";const state=document.createElement("small");state.textContent="Status: "+(v.status||"submitted")+" · "+(v.createdAt?new Date(v.createdAt).toLocaleString():"");item.append(title,desc,state);box.append(item);});});});
 let directoryMembers = {}, acceptedFriends = {}, activeChatUid = "", stopChatListener = null;
 const accountMessage = document.getElementById("account-message");
-const sayAccount = (message) => { if (accountMessage) accountMessage.textContent = message; };
+const sayAccount = (message) => { document.querySelectorAll("[id=\"account-message\"]").forEach(el => { el.textContent = message; }); };
 
 function showAccount(user) {
   const signedOut = document.getElementById("account-signed-out");
