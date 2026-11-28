@@ -681,15 +681,23 @@ document.getElementById("account-register")?.addEventListener("click", async () 
 });
 
 document.getElementById("account-login")?.addEventListener("click", async () => {
-  const email = document.getElementById("account-email").value.trim();
-  const password = document.getElementById("account-password").value;
-  if (!email || !password) { sayAccount("Enter your email address and password."); return; }
+  const email = document.getElementById("account-email")?.value.trim();
+  const password = document.getElementById("account-password")?.value;
+  if (!email || !password) { sayAccount("Enter your email address and password."); window.alert("Enter your email address and password."); return; }
   try {
     sayAccount("Signing you in…");
     await signInWithEmailAndPassword(auth, email, password);
+    showAccount(auth.currentUser);
     sayAccount("You're signed in. Welcome back!");
+    window.alert("Sign-in successful! Welcome to VIBEBOX.");
   } catch (error) {
-    sayAccount(error.code === "auth/invalid-credential" ? "Email or password is incorrect." : "Sign-in failed: " + error.message);
+    const message = error.code === "auth/invalid-credential" ? "Email or password is incorrect." :
+      error.code === "auth/user-not-found" ? "No account found with this email." :
+      error.code === "auth/too-many-requests" ? "Too many attempts. Please wait and try again." :
+      "Sign-in failed: " + (error.code || error.message);
+    sayAccount(message);
+    window.alert(message);
+    console.error("VIBEBOX email sign-in:", error);
   }
 });
 
