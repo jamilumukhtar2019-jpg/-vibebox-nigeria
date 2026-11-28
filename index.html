@@ -1647,7 +1647,7 @@ async function vbStartCamera(){
  }
 }
 function closeVibeCameraStudio(){if(vbCameraRecorder&&vbCameraRecorder.state!=="inactive")vbCameraRecorder.stop();if(vbCameraTimerHandle)clearInterval(vbCameraTimerHandle);if(vbCameraStream)vbCameraStream.getTracks().forEach(t=>t.stop());vbCameraStream=null;document.getElementById("vb-camera-studio").hidden=true;document.body.classList.remove("vb-camera-open");} 
-function vbBackToCamera(){document.getElementById("vb-camera-editor").hidden=true;document.querySelector(".vb-camera-mode").hidden=false;document.querySelector(".vb-camera-controls").hidden=false;} 
+function vbBackToCamera(){document.getElementById("vb-camera-editor").hidden=true;document.querySelector(".vb-camera-mode").hidden=false;document.querySelector(".vb-camera-controls").hidden=false;document.querySelector(".vb-duration-strip").hidden=false;} 
 function vbAddEmoji(emoji){const el=document.getElementById("vb-edit-overlay");el.value+=(el.value?" ":"")+emoji;vbUpdateEditorPreview();} 
 function vbChooseMusic(input){const file=input.files&&input.files[0];if(!file)return;vbCameraMusicFile=file;const audio=document.getElementById("vb-edit-music-preview");if(audio.dataset.url)URL.revokeObjectURL(audio.dataset.url);const url=URL.createObjectURL(file);audio.src=url;audio.dataset.url=url;audio.hidden=false;document.getElementById("vb-edit-music-name").textContent="Selected: "+file.name+" · tap play to preview";document.getElementById("vb-editor-status").textContent="Music selected. Use the audio player to preview it; the original video is not yet mixed with this track.";audio.load();vbUpdateEditorPreview();} 
 function vbUpdateEditorPreview(){const caption=document.getElementById("vb-edit-caption")?.value||"",pov=document.getElementById("vb-edit-pov")?.value||"",overlay=document.getElementById("vb-edit-overlay")?.value||"";document.getElementById("vb-editor-preview-pov").textContent=pov;document.getElementById("vb-editor-preview-text").textContent=overlay;document.getElementById("vb-editor-preview-caption").textContent=caption;const stamp=document.getElementById("vb-camera-text-overlay");if(stamp)stamp.textContent=[pov,overlay].filter(Boolean).join(" · ");if(stamp)stamp.hidden=!(pov||overlay);} 
@@ -1697,7 +1697,7 @@ function vbSetCapturedFile(blob,name,isVideo){
  live.hidden=true;photo.hidden=isVideo;video.hidden=!isVideo;if(isVideo){video.src=vbCameraMediaUrl;video.load();}else photo.src=vbCameraMediaUrl;
  const stage=document.querySelector(".vb-camera-stage");if(stage)stage.classList.add("vb-has-captured-media");
  document.getElementById("vb-camera-save").disabled=false;document.getElementById("vb-camera-status").textContent="Media ready · add music, text and caption below";
- document.getElementById("vb-camera-hint").hidden=true;document.getElementById("vb-camera-editor").hidden=false;document.querySelector(".vb-camera-mode").hidden=true;document.querySelector(".vb-camera-controls").hidden=true;
+ document.getElementById("vb-camera-hint").hidden=true;document.getElementById("vb-camera-editor").hidden=false;document.querySelector(".vb-camera-mode").hidden=true;document.querySelector(".vb-camera-controls").hidden=true;document.querySelector(".vb-duration-strip").hidden=true;
  vbUpdateEditorPreview();document.getElementById("vb-camera-editor").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function vbPreviewChosenMedia(input){const file=input.files&&input.files[0];if(!file)return;vbSetCapturedFile(file,file.name,file.type.startsWith("video/"));}
