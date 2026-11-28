@@ -217,7 +217,8 @@ import {
   signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider,
   updateProfile, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { getDatabase, ref, push, onValue, get, set } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBsX-Ly_SLRySOjx8ERanWmoB_pWE2Fcps",
@@ -233,6 +234,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
+const storage = getStorage(app);
 const postsRef = ref(db, "community/posts");
 const accountMessage = document.getElementById("account-message");
 const sayAccount = (message) => { if (accountMessage) accountMessage.textContent = message; };
@@ -247,11 +249,76 @@ function showAccount(user) {
   if (permanentUser) {
     document.getElementById("account-display-name").textContent = user.displayName || "VIBEBOX member";
     document.getElementById("account-user-email").textContent = user.email || "";
+    loadMemberProfile(user);
     const avatar = document.getElementById("account-avatar");
     if (user.photoURL) { avatar.src = user.photoURL; avatar.hidden = false; }
     else { avatar.removeAttribute("src"); avatar.hidden = true; }
   }
 }
+
+
+async function loadMemberProfile(user) {
+  try {
+    const snap = await get(ref(db, "profiles/" + user.uid));
+    const profile = snap.exists() ? snap.val() : {};
+    document.getElementById("profile-username").value = profile.username || "";
+    document.getElementById("profile-bio").value = profile.bio || "";
+    document.getElementById("profile-location").value = profile.location || "";
+    document.getElementById("profile-avatar-choice").value = profile.avatar || "😀";
+    const avatar = document.getElementById("account-avatar");
+    if (profile.photoURL || user.photoURL) {
+      avatar.src = profile.photoURL || user.photoURL;
+      avatar.hidden = false;
+    } else {
+      avatar.hidden = true;
+      avatar.removeAttribute("src");
+      document.getElementById("account-display-name").textContent = (profile.avatar || "😀") + " " + (user.displayName || "VIBEBOX member");
+    }
+    document.getElementById("account-user-handle").textContent = profile.username ? "@" + profile.username : "Choose your username";
+  } catch (error) {
+    console.error("Profile load error:", error);
+    sayAccount("Profile could not load. Please check Firebase Database rules.");
+  }
+}
+
+document.getElementById("profile-save")?.addEventListener("click", async () => {
+  const user = auth.currentUser;
+  if (!user || user.isAnonymous) { sayAccount("Please sign in to save your profile."); return; }
+  const username = document.getElementById("profile-username").value.trim().replace(/^@/, "").toLowerCase();
+  const bio = document.getElementById("profile-bio").value.trim();
+  const location = document.getElementById("profile-location").value.trim();
+  const avatarChoice = document.getElementById("profile-avatar-choice").value;
+  const file = document.getElementById("profile-photo-file").files[0];
+  if (username && !/^[a-z0-9_]{3,20}$/.test(username)) {
+    sayAccount("Username must be 3–20 characters using letters, numbers or underscores."); return;
+  }
+  if (file && (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024)) {
+    sayAccount("Choose an image under 5 MB."); return;
+  }
+  try {
+    sayAccount("Saving your profile…");
+    let photoURL = user.photoURL || "";
+    if (file) {
+      const imageRef = storageRef(storage, "profilePhotos/" + user.uid + "/" + Date.now() + ".jpg");
+      await uploadBytes(imageRef, file);
+      photoURL = await getDownloadURL(imageRef);
+      await updateProfile(user, { photoURL });
+    }
+    const profile = { uid:user.uid, displayName:user.displayName || "VIBEBOX member", email:user.email || "", username, bio, location, avatar:avatarChoice, photoURL, updatedAt:Date.now() };
+    await set(ref(db, "profiles/" + user.uid), profile);
+    const avatar = document.getElementById("account-avatar");
+    if (photoURL) { avatar.src = photoURL; avatar.hidden = false; }
+    else {
+      avatar.hidden = true;
+      document.getElementById("account-display-name").textContent = avatarChoice + " " + profile.displayName;
+    }
+    document.getElementById("account-user-handle").textContent = username ? "@" + username : "";
+    sayAccount("Your VIBEBOX profile has been saved!");
+  } catch (error) {
+    console.error("Profile save error:", error);
+    sayAccount("Could not save profile: " + (error.code || error.message) + ". Firebase Database or Storage may need setup.");
+  }
+});
 
 document.getElementById("account-register")?.addEventListener("click", async () => {
   const name = document.getElementById("account-name").value.trim();
