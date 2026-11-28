@@ -48,12 +48,27 @@
       <button id="account-google" type="button" class="action" style="background:#fff;color:#101c35">Continue with Google</button>
     </div>
   </div>
+
   <div id="account-signed-in" hidden>
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-      <img id="account-avatar" alt="" width="54" height="54" style="border-radius:50%;object-fit:cover;background:#52607b">
-      <div><strong id="account-display-name"></strong><div id="account-user-email" style="color:#c7cee0;font-size:13px"></div></div>
+      <img id="account-avatar" alt="Profile picture" width="76" height="76" style="border-radius:50%;object-fit:cover;background:#263653;border:3px solid #d8ff58">
+      <div><strong id="account-display-name"></strong><div id="account-user-email" style="color:#c7cee0;font-size:13px"></div><div id="account-user-handle" style="color:#d8ff58;font-size:13px"></div></div>
     </div>
-    <button id="account-logout" type="button" class="action" style="margin-top:15px">Sign out</button>
+    <h3 style="margin:20px 0 8px">Edit your member profile</h3>
+    <label for="profile-username" style="display:block;margin:10px 0 5px;font-weight:800">Username</label>
+    <input id="profile-username" maxlength="20" placeholder="e.g. vibe_creator" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:9px">
+    <label for="profile-bio" style="display:block;margin:8px 0 5px;font-weight:800">About me</label>
+    <textarea id="profile-bio" maxlength="160" rows="2" placeholder="Tell the community a little about yourself" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:9px"></textarea>
+    <label for="profile-location" style="display:block;margin:8px 0 5px;font-weight:800">Location (optional)</label>
+    <input id="profile-location" maxlength="60" placeholder="City or state" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:12px">
+    <label for="profile-avatar-choice" style="display:block;margin:8px 0 5px;font-weight:800">Choose a built-in avatar</label>
+    <select id="profile-avatar-choice" style="width:100%;padding:12px;border-radius:10px;margin-bottom:12px">
+      <option value="😀">😀 Smiling</option><option value="😎">😎 Cool</option><option value="🤩">🤩 Star</option><option value="🥳">🥳 Party</option><option value="🦁">🦁 Lion</option><option value="🐼">🐼 Panda</option><option value="🐯">🐯 Tiger</option><option value="🦋">🦋 Butterfly</option><option value="⚽">⚽ Football</option><option value="🎧">🎧 Music</option>
+    </select>
+    <label for="profile-photo-file" style="display:block;margin:8px 0 5px;font-weight:800">Or upload your own picture</label>
+    <input id="profile-photo-file" type="file" accept="image/*" style="width:100%;padding:10px;background:#263653;border-radius:10px;margin-bottom:12px">
+    <button id="profile-save" type="button" class="action">Save profile</button>
+    <button id="account-logout" type="button" class="action" style="margin:10px 0 0;background:#52607b">Sign out</button>
   </div>
   <p id="account-message" role="status" aria-live="polite" style="margin:12px 0 0;color:#d8ff58"></p>
 </section>
