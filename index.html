@@ -30,6 +30,34 @@
 <article class="card green"><div class="emoji">🌍</div><div class="tag">05 · Unexpected discovery</div><h3>A little fact for your pocket</h3><p>Abuja became Nigeria’s capital in 1991, replacing Lagos. The Federal Capital Territory was created in 1976.</p><button onclick="showFact()">Give me another detail</button><div class="interaction"><p style="font-weight:800;margin:14px 0 8px">Know an unexpected fact too? Share it with the VIBEBOX community.</p><input id="fact-input" type="text" maxlength="240" placeholder="Type a surprising fact you know…" aria-label="Share your own unexpected fact"><button onclick="submitFact()">Submit your fact</button><div class="feedback" id="fact-submit-feedback" aria-live="polite"></div><div id="saved-facts" class="feedback" aria-live="polite" style="margin-top:10px"></div></div><div class="feedback" id="fact-feedback" aria-live="polite"></div></article>
 </section>
 
+
+<section id="vibebox-account" style="margin:28px 0;padding:22px;border-radius:24px;background:#101c35;color:#fff">
+  <div class="pill">YOUR VIBEBOX ACCOUNT</div>
+  <h2 style="margin:8px 0">Join the community</h2>
+  <p style="color:#c7cee0;margin-top:0">Create an account or sign in with email or Google.</p>
+  <div id="account-signed-out">
+    <label for="account-name" style="display:block;margin:12px 0 6px;font-weight:800">Display name (for new accounts)</label>
+    <input id="account-name" maxlength="30" autocomplete="nickname" placeholder="Choose your VIBEBOX name" style="width:100%;padding:13px;border-radius:12px;border:1px solid #52607b;margin-bottom:10px">
+    <label for="account-email" style="display:block;margin:8px 0 6px;font-weight:800">Email address</label>
+    <input id="account-email" type="email" autocomplete="email" placeholder="you@example.com" style="width:100%;padding:13px;border-radius:12px;border:1px solid #52607b;margin-bottom:10px">
+    <label for="account-password" style="display:block;margin:8px 0 6px;font-weight:800">Password</label>
+    <input id="account-password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" style="width:100%;padding:13px;border-radius:12px;border:1px solid #52607b;margin-bottom:12px">
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <button id="account-register" type="button" class="action">Create account</button>
+      <button id="account-login" type="button" class="action">Sign in</button>
+      <button id="account-google" type="button" class="action" style="background:#fff;color:#101c35">Continue with Google</button>
+    </div>
+  </div>
+  <div id="account-signed-in" hidden>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <img id="account-avatar" alt="" width="54" height="54" style="border-radius:50%;object-fit:cover;background:#52607b">
+      <div><strong id="account-display-name"></strong><div id="account-user-email" style="color:#c7cee0;font-size:13px"></div></div>
+    </div>
+    <button id="account-logout" type="button" class="action" style="margin-top:15px">Sign out</button>
+  </div>
+  <p id="account-message" role="status" aria-live="polite" style="margin:12px 0 0;color:#d8ff58"></p>
+</section>
+
 <section id="community-lounge" class="community-panel" style="margin:28px 0;padding:22px;border-radius:24px;background:#fff;box-shadow:0 12px 35px #17255412">
  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="font-size:34px">💬</div><div><div class="tag">VIBEBOX COMMUNITY</div><h2 style="margin:3px 0">The Vibe Lounge</h2><p style="margin:0;color:#64748b">Drop a thought, share a laugh, or start a friendly conversation.</p></div></div>
  <div style="margin-top:16px"><label for="community-name" style="display:block;font-weight:800;margin-bottom:6px">Your display name</label><input id="community-name" maxlength="24" placeholder="e.g. Vibe Creator" style="width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:12px;margin-bottom:10px">
@@ -169,13 +197,12 @@ const scrambleBank=[["NIGERIA","NRAIEG"],["DANFO","FODAN"],["JOLLOF","LOJOLF"],[
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  getDatabase,
-  ref,
-  push,
-  onValue
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+  getAuth, signInAnonymously, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider,
+  updateProfile, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBsX-Ly_SLRySOjx8ERanWmoB_pWE2Fcps",
@@ -192,81 +219,129 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 const postsRef = ref(db, "community/posts");
+const accountMessage = document.getElementById("account-message");
+const sayAccount = (message) => { if (accountMessage) accountMessage.textContent = message; };
 
-signInAnonymously(auth).then(() => {
-  console.log("VIBEBOX Firebase connected");
+function showAccount(user) {
+  const signedOut = document.getElementById("account-signed-out");
+  const signedIn = document.getElementById("account-signed-in");
+  if (!signedOut || !signedIn) return;
+  const permanentUser = user && !user.isAnonymous;
+  signedOut.hidden = !!permanentUser;
+  signedIn.hidden = !permanentUser;
+  if (permanentUser) {
+    document.getElementById("account-display-name").textContent = user.displayName || "VIBEBOX member";
+    document.getElementById("account-user-email").textContent = user.email || "";
+    const avatar = document.getElementById("account-avatar");
+    if (user.photoURL) { avatar.src = user.photoURL; avatar.hidden = false; }
+    else { avatar.removeAttribute("src"); avatar.hidden = true; }
+  }
+}
 
-  onValue(postsRef, (snapshot) => {
-    const feed = document.getElementById("community-feed");
-    if (!feed) return;
-
-    const posts = [];
-    snapshot.forEach((child) => {
-      posts.push({ id: child.key, ...child.val() });
-    });
-
-    posts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    feed.replaceChildren();
-
-    if (!posts.length) {
-      const empty = document.createElement("p");
-      empty.textContent = "No posts yet. Be the first to start the vibe!";
-      feed.appendChild(empty);
-      return;
-    }
-
-    posts.slice(0, 20).forEach((post) => {
-      const item = document.createElement("div");
-      item.style.padding = "12px";
-      item.style.marginBottom = "10px";
-      item.style.borderRadius = "12px";
-      item.style.background = "rgba(255,255,255,0.08)";
-
-      const author = document.createElement("strong");
-      author.textContent = post.author || "VIBEBOX user";
-
-      const message = document.createElement("p");
-      message.textContent = post.message || "";
-
-      item.append(author, message);
-      feed.appendChild(item);
-    });
-  }, (error) => {
-    console.error("VIBEBOX feed error:", error);
-  });
-
-  window.publishCommunityPost = async function () {
-    const input = document.getElementById("community-post");
-    const status = document.getElementById("community-status");
-    const message = input?.value.trim();
-
-    if (!message) {
-      if (status) status.textContent = "Please write something first.";
-      return;
-    }
-
-    const authorInput = document.getElementById("community-name");
-    const author = authorInput?.value.trim() || "VIBEBOX user";
-
-    try {
-      await push(postsRef, {
-        author,
-        message,
-        createdAt: Date.now()
-      });
-
-      input.value = "";
-      if (status) status.textContent = "Your post has been shared with the VIBEBOX community!";
-    } catch (error) {
-      console.error(error);
-      if (status) status.textContent = "Could not publish. Please try again.";
-    }
-  };
-}).catch((error) => {
-  console.error("VIBEBOX sign-in error:", error);
-  const status = document.getElementById("community-status");
-  if (status) status.textContent = "Community connection failed. Please refresh and try again.";
+document.getElementById("account-register")?.addEventListener("click", async () => {
+  const name = document.getElementById("account-name").value.trim();
+  const email = document.getElementById("account-email").value.trim();
+  const password = document.getElementById("account-password").value;
+  if (!name || !email || password.length < 6) {
+    sayAccount("Enter a display name, valid email and password of at least 6 characters.");
+    return;
+  }
+  try {
+    sayAccount("Creating your account…");
+    const result = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(result.user, { displayName: name });
+    showAccount(auth.currentUser);
+    sayAccount("Welcome to VIBEBOX, " + name + "!");
+  } catch (error) {
+    sayAccount(error.code === "auth/email-already-in-use" ? "That email already has an account. Please sign in." :
+      error.code === "auth/weak-password" ? "Choose a stronger password with at least 6 characters." :
+      error.code === "auth/invalid-email" ? "Please check your email address." : "Could not create account: " + error.message);
+  }
 });
- </script>,
+
+document.getElementById("account-login")?.addEventListener("click", async () => {
+  const email = document.getElementById("account-email").value.trim();
+  const password = document.getElementById("account-password").value;
+  if (!email || !password) { sayAccount("Enter your email address and password."); return; }
+  try {
+    sayAccount("Signing you in…");
+    await signInWithEmailAndPassword(auth, email, password);
+    sayAccount("You're signed in. Welcome back!");
+  } catch (error) {
+    sayAccount(error.code === "auth/invalid-credential" ? "Email or password is incorrect." : "Sign-in failed: " + error.message);
+  }
+});
+
+document.getElementById("account-google")?.addEventListener("click", async () => {
+  try {
+    sayAccount("Opening Google sign-in…");
+    await signInWithPopup(auth, new GoogleAuthProvider());
+    sayAccount("You're signed in with Google!");
+  } catch (error) {
+    sayAccount(error.code === "auth/popup-closed-by-user" ? "Google sign-in was cancelled." : "Google sign-in failed: " + error.message);
+  }
+});
+
+document.getElementById("account-logout")?.addEventListener("click", async () => {
+  try { await signOut(auth); sayAccount("You have signed out."); }
+  catch (error) { sayAccount("Could not sign out: " + error.message); }
+});
+
+onAuthStateChanged(auth, async (user) => {
+  showAccount(user);
+  if (!user) {
+    try { await signInAnonymously(auth); }
+    catch (error) { console.error("VIBEBOX anonymous sign-in error:", error); sayAccount("Community sign-in failed. Refresh and try again."); }
+  }
+});
+
+onValue(postsRef, (snapshot) => {
+  const feed = document.getElementById("community-feed");
+  if (!feed) return;
+  const posts = [];
+  snapshot.forEach((child) => posts.push({ id: child.key, ...child.val() }));
+  posts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  feed.replaceChildren();
+  if (!posts.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "No posts yet. Be the first to start the vibe!";
+    empty.style.color = "#64748b";
+    feed.appendChild(empty);
+    return;
+  }
+  posts.slice(0, 20).forEach((post) => {
+    const item = document.createElement("article");
+    item.style.cssText = "padding:13px;margin:10px 0;border:1px solid #e2e8f0;border-radius:15px;background:#f8fafc;color:#101c35";
+    const author = document.createElement("strong");
+    author.textContent = post.author || "VIBEBOX user";
+    const message = document.createElement("p");
+    message.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;margin:9px 0";
+    message.textContent = post.message || "";
+    item.append(author, message);
+    feed.appendChild(item);
+  });
+}, (error) => {
+  console.error("VIBEBOX feed error:", error);
+  sayAccount("Community feed could not load. Please refresh.");
+});
+
+window.publishCommunityPost = async function () {
+  const input = document.getElementById("community-post");
+  const status = document.getElementById("community-message");
+  const message = input?.value.trim();
+  if (!message) { if (status) status.textContent = "Please write something first."; return; }
+  const authorInput = document.getElementById("community-name");
+  const author = authorInput?.value.trim() || auth.currentUser?.displayName || "VIBEBOX user";
+  try {
+    await push(postsRef, { author, message, createdAt: Date.now(), uid: auth.currentUser?.uid || null });
+    input.value = "";
+    document.getElementById("community-count").textContent = "0/500";
+    if (status) status.textContent = "Your post has been shared with the VIBEBOX community!";
+  } catch (error) {
+    console.error(error);
+    if (status) status.textContent = "Could not publish. Please try again.";
+  }
+};
+</script>,
 </body>
 </html>
