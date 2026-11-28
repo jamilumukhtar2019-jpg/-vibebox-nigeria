@@ -24,6 +24,7 @@
 
 .home-mix-section{margin:26px 0;padding:20px;background:#101c35;border-radius:22px;color:#fff}.home-mix-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.home-mix-card{padding:16px;border-radius:16px;color:#101c35;background:#d8ff58;min-height:175px}.home-mix-card:nth-child(2){background:#ffad58}.home-mix-card:nth-child(3){background:#83d8ff}.home-mix-card:nth-child(4){background:#ff8fc4}.home-mix-card span{font-size:27px}.home-mix-card h3{margin:8px 0 5px}.home-mix-card p{font-size:13px;min-height:38px}.home-mix-card button{border:0;border-radius:10px;background:#101c35;color:#fff;font-weight:850;padding:9px 12px;cursor:pointer}.social-composer .composer-bottom small{line-height:1.5}@media(max-width:760px){.home-mix-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.home-mix-card{padding:12px}}
 
+.vibe-stories{margin:20px 0 24px;background:#fff;border:1px solid #e7eaf1;border-radius:22px;padding:18px;box-shadow:0 5px 20px #14213a0a}.story-create{background:#f5f8fc;border:1px solid #e6ebf3;border-radius:16px;padding:13px;margin:13px 0}.story-create textarea{width:100%;resize:vertical;border:1px solid #dce2ec;border-radius:12px;padding:12px;font:inherit;background:#fff;color:#18243b}.story-create-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px}.story-create-bottom small,#vibe-story-status{font-size:12px;color:#68758b}.story-create-bottom button{border:0;border-radius:999px;background:#172846;color:#d8ff58;padding:10px 15px;font-weight:850;cursor:pointer}.vibe-stories-list{display:flex;gap:11px;overflow-x:auto;padding:4px 1px 8px}.vibe-story-card{flex:0 0 190px;min-height:132px;border-radius:17px;padding:13px;background:linear-gradient(145deg,#e7f7ff,#f4eaff);border:1px solid #dce6f2;display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere}.vibe-story-card:nth-child(3n+2){background:linear-gradient(145deg,#fdf0df,#ffe5ef)}.vibe-story-card:nth-child(3n){background:linear-gradient(145deg,#eff7d9,#e1f4f5)}.vibe-story-card strong{font-size:13px}.vibe-story-card p{font-size:14px;line-height:1.4;margin:12px 0}.vibe-story-card small{font-size:10px;color:#637087}@media(max-width:500px){.vibe-stories{padding:14px}.vibe-story-card{flex-basis:165px}}
 .nav-notification-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:#ff6b6b;color:#fff;font-size:10px;font-weight:950;margin-left:3px}.notification-item{padding:14px;border-radius:14px;background:#fff;color:#101c35;margin:10px 0;border:1px solid #e3e8f0}.notification-item small{display:block;color:#64748b;margin-top:5px}.post-photo-preview{display:block;max-width:100%;max-height:360px;object-fit:contain;border-radius:14px;margin:10px 0;background:#e9edf4}.post-video-preview{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin:10px 0;background:#101c35}
 
 .feed-filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}.feed-filter{border:1px solid #dce3ef;background:#fff;color:#101c35;border-radius:999px;padding:9px 13px;font-weight:800;cursor:pointer}.feed-filter.active{background:#d8ff58;border-color:#d8ff58}.post-native-video{width:100%;max-height:420px;border-radius:14px;background:#101c35;margin:10px 0}
@@ -227,6 +228,7 @@ body{background:#fff;color:#18243b}
    <button type="button" class="vibe-explore-card vibe-people" onclick="showVibePage('community')"><span>🤝</span><strong>Meet your people</strong><small>Join community conversations</small><b>Discover →</b></button>
   </div>
  </section>
+<section class="vibe-stories" aria-label="VIBEBOX moments"><div class="feed-heading"><div><h2>✨ Moments</h2><p>Quick updates from your VIBEBOX people. Moments disappear from view after 24 hours.</p></div><span class="feed-live">● 24 HOURS</span></div><div class="story-create"><textarea id="vibe-story-text" maxlength="180" rows="2" placeholder="Share a quick moment with your people…"></textarea><div class="story-create-bottom"><small>Text moments for now · 180 characters max</small><button type="button" id="vibe-story-publish">＋ Share moment</button></div><p id="vibe-story-status" role="status"></p></div><div id="vibe-stories-list" class="vibe-stories-list"><p class="feed-empty">Moments from members will appear here.</p></div></section>
 <section class="friend-discovery" style="background:#fff;border:1px solid #e2e6ed;border-radius:20px;padding:18px;margin:18px 0"><div class="feed-heading"><div><h2>👋 Find your people</h2><p>Suggestions use the city or town you choose in your profile, not your GPS location.</p></div><button type="button" class="daily-go" onclick="showVibePage('chat')">Open chats</button></div><div id="friend-suggestions" class="discover-grid"><p class="feed-empty">Add your city in Profile to see suggestions.</p></div><h3>Your friends</h3><div id="friends-list"><p class="feed-empty">Your accepted friends will appear here.</p></div></section><section class="social-composer">
  <div class="composer-title"><strong>What's happening?</strong><span>Share with VIBEBOX</span></div>
  <textarea id="home-post-text" maxlength="500" rows="3" placeholder="Write something for your VIBEBOX people…"></textarea>
@@ -731,6 +733,20 @@ onAuthStateChanged(auth, async (user) => {
   catch (error) { console.error("VIBEBOX anonymous sign-in error:", error); sayAccount("Community sign-in failed. Refresh and try again."); }
 });
 
+function renderVibeStories(posts){
+ const target=document.getElementById("vibe-stories-list");if(!target)return;target.replaceChildren();
+ const cutoff=Date.now()-24*60*60*1000;
+ const stories=posts.filter(p=>p.postType==="story"&&Number(p.createdAt||0)>cutoff).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,30);
+ if(!stories.length){const empty=document.createElement("p");empty.className="feed-empty";empty.textContent="No fresh moments yet. Share the first one!";target.append(empty);return;}
+ stories.forEach(story=>{const card=document.createElement("article");card.className="vibe-story-card";const top=document.createElement("strong");top.textContent="✨ "+(story.author||"VIBEBOX member");const body=document.createElement("p");body.textContent=story.message||"";const time=document.createElement("small");time.textContent=new Date(story.createdAt).toLocaleString();card.append(top,body,time);target.append(card);});
+}
+document.getElementById("vibe-story-publish")?.addEventListener("click",async()=>{
+ const input=document.getElementById("vibe-story-text"),status=document.getElementById("vibe-story-status"),message=input.value.trim(),user=auth.currentUser;
+ if(!message){status.textContent="Write a short moment first.";return;}
+ if(!user){status.textContent="Please wait for sign-in, then try again.";return;}
+ try{const member=(typeof directoryMembers!=="undefined"&&directoryMembers[user.uid])||{};await push(postsRef,{postType:"story",author:user.displayName||member.displayName||"VIBEBOX member",uid:user.uid,avatar:document.getElementById("profile-avatar-choice")?.value||member.avatar||"😀",message,createdAt:Date.now(),expiresAt:Date.now()+24*60*60*1000});input.value="";status.textContent="Your moment is shared! It will disappear from view after 24 hours.";}
+ catch(error){console.error(error);status.textContent="Could not share your moment. Please try again.";}
+});
 let homeFeedFilter="all";
 document.getElementById("home-feed-filters")?.addEventListener("click",e=>{const btn=e.target.closest("[data-feed-filter]");if(!btn)return;homeFeedFilter=btn.dataset.feedFilter;document.querySelectorAll("#home-feed-filters .feed-filter").forEach(x=>x.classList.toggle("active",x===btn));if(window.latestVibePosts)renderSocialFeed(window.latestVibePosts);});
 function renderSocialFeed(posts) {
@@ -738,7 +754,7 @@ function renderSocialFeed(posts) {
  const targets=["home-social-feed","community-feed"];
  targets.forEach(targetId=>{
   const feed=document.getElementById(targetId);if(!feed)return;feed.replaceChildren();
-  const visiblePosts=targetId==="home-social-feed"&&homeFeedFilter!=="all"?posts.filter(p=>homeFeedFilter==="text"?!p.mediaUrl:(p.mediaType||"text")===homeFeedFilter):posts;
+  const regularPosts=posts.filter(p=>p.postType!=="story");const visiblePosts=targetId==="home-social-feed"&&homeFeedFilter!=="all"?regularPosts.filter(p=>homeFeedFilter==="text"?!p.mediaUrl:(p.mediaType||"text")===homeFeedFilter):regularPosts;
   if(!visiblePosts.length){const empty=document.createElement("div");empty.className="feed-empty";empty.textContent=posts.length?"No posts in this category yet. Try another filter.":"No community posts yet. Be the first to share something!";feed.appendChild(empty);return;}
   visiblePosts.slice(0,40).forEach(post=>{
    const card=document.createElement("article");card.className="social-post-card";
@@ -805,7 +821,7 @@ document.getElementById("community-create-button")?.addEventListener("click",asy
 function startCommunityFeedListener() {
  onValue(postsRef,(snapshot)=>{
   const posts=[];snapshot.forEach(child=>posts.push({id:child.key,...child.val()}));
-  posts.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));renderSocialFeed(posts.filter(p=>p.postType!=="community"&&p.postType!=="friend_request"&&p.postType!=="message"));renderMemberCommunities(posts);renderNotifications(posts);
+  posts.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));renderVibeStories(posts);renderSocialFeed(posts.filter(p=>p.postType!=="community"&&p.postType!=="friend_request"&&p.postType!=="message"));renderMemberCommunities(posts);renderNotifications(posts);
  },error=>{console.error("VIBEBOX feed error:",error);sayAccount("Community feed could not load. Please refresh.");});
 }
 document.getElementById("home-publish-post")?.addEventListener("click",async()=>{
