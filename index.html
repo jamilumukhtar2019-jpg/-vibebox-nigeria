@@ -872,7 +872,10 @@ document.addEventListener("click", async (event) => {
       });
     } catch (saveError) {
       console.warn("Account created, but profile or directory details could not be saved:", saveError);
-      sayAccount("Account created, but profile details could not be saved: " + (saveError.code || saveError.message));
+      sayAccount("Your account was created, but its profile could not be saved (" + (saveError.code || saveError.message) + "). Check Firebase Database rules.");
+      showAccount(auth.currentUser);
+      showVibePage("profile");
+      return;
     }
     sayAccount("Your account has been created. Welcome to VIBEBOX, " + name + "!");
     showAccount(auth.currentUser);
@@ -959,13 +962,22 @@ function renderVibeStories(posts){
  if(!stories.length){const empty=document.createElement("p");empty.className="feed-empty";empty.textContent="No fresh moments yet. Share the first one!";target.append(empty);return;}
  stories.forEach(story=>{const card=document.createElement("article");card.className="vibe-story-card";const top=document.createElement("strong");top.textContent="✨ "+(story.author||"VIBEBOX member");const body=document.createElement("p");body.textContent=story.message||"";const time=document.createElement("small");time.textContent=new Date(story.createdAt).toLocaleString();if(story.image){const img=document.createElement("img");img.src=story.image;img.alt="Moment photo";img.style.cssText="width:100%;max-height:360px;object-fit:contain;border-radius:14px;margin:8px 0";card.append(top,body,img,time);}else card.append(top,body,time);target.append(card);});
 }
-document.getElementById("vibe-story-publish")?.addEventListener("click",async()=>{
- const input=document.getElementById("vibe-story-text"),status=document.getElementById("vibe-story-status"),message=input.value.trim(),user=auth.currentUser,image=window.vbMomentImageData||"";
- if(!message&&!image){status.textContent="Write a moment or add a picture first.";return;}
- if(!user){status.textContent="Please wait for sign-in, then try again.";return;}
- try{const member=(typeof directoryMembers!=="undefined"&&directoryMembers[user.uid])||{};await push(postsRef,{postType:"story",author:user.displayName||member.displayName||"VIBEBOX member",uid:user.uid,avatar:document.getElementById("profile-avatar-choice")?.value||member.avatar||"😀",message,image,createdAt:Date.now(),expiresAt:Date.now()+24*60*60*1000});input.value="";window.vbMomentImageData="";document.getElementById("vibe-story-image").value="";document.getElementById("vibe-story-image-preview").replaceChildren();status.textContent="Your moment is shared! It will disappear from view after 24 hours.";}
- catch(error){console.error("VIBEBOX moment publish failed:",error);status.textContent=error?.code==="PERMISSION_DENIED"?"VIBEBOX database permission denied. Check Firebase Database rules.":(error?.message?("Moment failed: "+error.message):"Could not share your moment. Please try again.");}
-});
+document.addEventListener("click",async(event)=>{
+ const button=event.target?.closest?.("#vibe-story-publish");if(!button)return;
+ event.preventDefault();
+ const section=button.closest(".vibe-stories")||button.parentElement?.parentElement;
+ const input=section?.querySelector("#vibe-story-text")||document.querySelector("#vibe-story-text");
+ const status=section?.querySelector("#vibe-story-status")||document.querySelector("#vibe-story-status");
+ const file=section?.querySelector("#vibe-story-image")||document.querySelector("#vibe-story-image");
+ const preview=section?.querySelector("#vibe-story-image-preview")||document.querySelector("#vibe-story-image-preview");
+ const message=(input?.value||"").trim(),user=auth.currentUser,image=window.vbMomentImageData||"";
+ if(!message&&!image){if(status)status.textContent="Write a moment or choose a picture first.";return;}
+ if(!user||user.isAnonymous){if(status)status.textContent="Please sign in with your email account before sharing a moment.";return;}
+ button.disabled=true;if(status)status.textContent="Sharing your moment…";
+ try{const member=(typeof directoryMembers!=="undefined"&&directoryMembers[user.uid])||{};await push(postsRef,{postType:"story",author:user.displayName||member.displayName||user.email?.split("@")[0]||"VIBEBOX member",uid:user.uid,avatar:member.avatar||"😀",message,image,createdAt:Date.now(),expiresAt:Date.now()+24*60*60*1000});if(input)input.value="";window.vbMomentImageData="";if(file)file.value="";if(preview)preview.replaceChildren();if(status)status.textContent="Your moment is shared! It will disappear after 24 hours.";}
+ catch(error){console.error("VIBEBOX moment publish failed:",error);if(status)status.textContent=error?.code==="PERMISSION_DENIED"?"Sharing is blocked by Firebase Database rules (PERMISSION_DENIED).":("Moment failed: "+(error?.code||error?.message||"Please try again."));}
+ finally{button.disabled=false;}
+},true);
 let homeFeedFilter="all";
 document.getElementById("home-feed-filters")?.addEventListener("click",e=>{const btn=e.target.closest("[data-feed-filter]");if(!btn)return;homeFeedFilter=btn.dataset.feedFilter;document.querySelectorAll("#home-feed-filters .feed-filter").forEach(x=>x.classList.toggle("active",x===btn));if(window.latestVibePosts)renderSocialFeed(window.latestVibePosts);});
 async function submitVibeReport(targetType,targetId,targetOwner,details){const user=auth.currentUser;if(!user||user.isAnonymous){alert("Please sign in with an account before submitting a report.");return false;}const reason=(details||prompt("Why are you reporting this "+targetType+"? Choose a reason and add details: spam, harassment, impersonation, harmful content, or other.")||"").trim();if(reason.length<4){alert("Please provide a short reason for the report.");return false;}try{await push(ref(db,"reports"),{reporterUid:user.uid,targetType,targetId:String(targetId||""),targetOwnerUid:String(targetOwner||""),reason:reason.slice(0,500),status:"pending",createdAt:Date.now()});alert("Your report was submitted. Thank you for helping keep VIBEBOX safer.");return true;}catch(e){console.warn("Report submission failed",e);alert("The report could not be sent. Firebase Database rules must allow signed-in users to create reports under reports/.");return false;}}
@@ -3131,8 +3143,7 @@ async function compressImage(file,maxDim=900,quality=.68){
  const scale=Math.min(1,maxDim/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
  let data=c.toDataURL("image/jpeg",quality);if(data.length>550000)data=c.toDataURL("image/jpeg",.48);if(data.length>700000)throw new Error("Image is still too large. Choose a smaller photo.");return data;
 }
-const storyFile=document.getElementById("vibe-story-image");
-storyFile?.addEventListener("change",async()=>{const preview=document.getElementById("vibe-story-image-preview"),status=document.getElementById("vibe-story-status");preview.replaceChildren();window.vbMomentImageData="";const f=storyFile.files?.[0];if(!f)return;try{status.textContent="Preparing image…";window.vbMomentImageData=await compressImage(f,850,.62);const im=document.createElement("img");im.src=window.vbMomentImageData;im.alt="Moment image preview";preview.append(im);status.textContent="Image ready to share."; }catch(e){status.textContent=e.message||"Could not prepare image.";storyFile.value="";}});
+document.addEventListener("change",async(event)=>{const storyFile=event.target?.closest?.("#vibe-story-image");if(!storyFile)return;const section=storyFile.closest(".vibe-stories")||storyFile.parentElement?.parentElement,preview=section?.querySelector("#vibe-story-image-preview")||document.querySelector("#vibe-story-image-preview"),status=section?.querySelector("#vibe-story-status")||document.querySelector("#vibe-story-status");if(preview)preview.replaceChildren();window.vbMomentImageData="";const f=storyFile.files?.[0];if(!f)return;try{if(status)status.textContent="Preparing image…";window.vbMomentImageData=await compressImage(f,850,.62);const im=document.createElement("img");im.src=window.vbMomentImageData;im.alt="Moment image preview";preview?.append(im);if(status)status.textContent="Image ready to share."; }catch(e){if(status)status.textContent=e.message||"Could not prepare image.";storyFile.value="";}},true);
 const profileFile=document.getElementById("vb-profile-file");
 profileFile?.addEventListener("change",async()=>{const preview=document.getElementById("vb-profile-file-preview");preview.replaceChildren();window.vbProfileImageData="";const f=profileFile.files?.[0];if(!f)return;try{window.vbProfileImageData=await compressImage(f,700,.65);const im=document.createElement("img");im.src=window.vbProfileImageData;im.alt="Profile picture preview";preview.append(im);const url=document.getElementById("profile-photo-url");if(url)url.value="";}catch(e){alert(e.message||"Could not prepare profile picture");profileFile.value="";}});
 
