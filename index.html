@@ -770,6 +770,11 @@ async function loadMemberProfile(user) {
   try {
     const snap = await get(ref(db, "profiles/" + user.uid));
     const profile = snap.exists() ? snap.val() : {};
+    const memberName = profile.displayName || user.displayName || user.email?.split("@")[0] || "VIBEBOX member";
+    const profileTitle = document.getElementById("vb-profile-title");
+    const displayNameEl = document.getElementById("account-display-name");
+    if (profileTitle) profileTitle.textContent = memberName;
+    if (displayNameEl) displayNameEl.textContent = memberName;
     const setValue = (id, value) => { const el = document.getElementById(id); if (el) el.value = value ?? ""; };
     setValue("profile-username", profile.username || "");
     setValue("profile-bio", profile.bio || "");
@@ -871,6 +876,7 @@ document.addEventListener("click", async (event) => {
     }
     sayAccount("Your account has been created. Welcome to VIBEBOX, " + name + "!");
     showAccount(auth.currentUser);
+    await loadMemberProfile(auth.currentUser);
     showVibePage("profile");
   } catch (error) {
     const messages = {
