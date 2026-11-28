@@ -327,7 +327,7 @@ body{background:#fff;color:#18243b}
 </div>
 <div class="page-view" id="page-entertainment">
 <section class="coming-panel">
- <div class="pill">🎬 VIBEBOX ENTERTAINMENT & DISCOVER</div><h2>Find your next favourite Naija vibe.</h2>
+ <div class="pill">🎬 VIBEBOX ENTERTAINMENT & DISCOVER</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><span class="pill">😂 Skits & comedy</span><span class="pill">🎵 Music & dance</span><span class="pill">⚽ Sports</span><span class="pill">🇳🇬 Naija culture</span><span class="pill">💡 Lifestyle tips</span><span class="pill">🎮 Gaming</span></div><h2>Find your next favourite Naija vibe.</h2>
  <p>Explore Nigerian comedy, funny moments, music, sports, culture, useful everyday tips and more. Choose a topic to discover public videos and posts from creators.</p>
  <div class="media-compose" style="background:#101c35;border-color:#52607b">
   <h3>🔎 Discover something to watch</h3>
@@ -361,7 +361,7 @@ body{background:#fff;color:#18243b}
  <div class="media-feed-head"><h3>✨ VIBEBOX media wall</h3><button type="button" class="media-refresh" id="media-clear">Clear my device posts</button></div>
  <div id="media-feed" aria-live="polite"><p class="media-note">No media posts yet. Start the first vibe!</p></div>
 </section></div>
-<div class="page-view" id="page-live"><section class="coming-panel live-page">
+<div class="page-view" id="page-live"><section class="panel live-page" style="padding:20px">
  <div class="pill">🔴 VIBEBOX LIVE</div><h2>Go live. Watch live. Connect.</h2><p>Live streaming will be built as its own creator space, with viewer chat and community moderation.</p>
  <div class="live-feature-grid"><article><span>📡</span><h3>Start a live room</h3><p>Host a live video session when streaming is connected.</p><button type="button" disabled>Live broadcasting — coming soon</button></article><article><span>👀</span><h3>Discover live creators</h3><p>Find live rooms and join conversations.</p><button type="button" onclick="showVibePage('community')">Visit community</button></article><article><span>🛡️</span><h3>Safe live space</h3><p>Reporting, blocking and moderator controls will be part of the live experience.</p></article></div>
  </section></div>
@@ -873,5 +873,12 @@ if(reset)reset.addEventListener('click',()=>{if(confirm('Reset locally saved gam
 #page-chat #chat-messages{background:linear-gradient(180deg,#f8fbff,#f2f6fc);min-height:250px}
 #page-community .community-builder input,#page-community .community-builder textarea{max-width:100%;box-sizing:border-box}
 @media(max-width:650px){#page-chat .chat-layout{grid-template-columns:1fr!important}#page-chat #chat-messages{height:45vh;min-height:220px}}
+</style><style>
+#page-entertainment .discover-grid{gap:14px}
+#page-entertainment input[type=search]{width:100%;box-sizing:border-box}
+#page-live .live-feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+#page-live .live-feature-grid article{background:white;border:1px solid #e5edf5;border-radius:18px;padding:18px;box-shadow:0 8px 24px #15284b0a}
+#page-live .live-feature-grid article>span{font-size:28px}
+#page-live button:disabled{opacity:.65;cursor:not-allowed}
 </style></body>
 </html>
