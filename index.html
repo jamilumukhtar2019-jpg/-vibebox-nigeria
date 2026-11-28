@@ -116,19 +116,26 @@
  <div id="media-feed" aria-live="polite"><p class="media-note">No media posts yet. Start the first vibe!</p></div>
 </section></div>
 <div class="page-view" id="page-live"><section class="coming-panel"><div class="pill">🔴 VIBEBOX LIVE</div><h2>Go live. Watch live. Connect.</h2><p>This dedicated page is reserved for live video streaming and live audience interaction.</p><p><strong>Coming next:</strong> live rooms, host profiles and viewer chat.</p></section></div>
-<div class="page-view" id="page-settings"><section class="coming-panel"><div class="pill">⚙️ SETTINGS & ACCOUNT</div><h2>Account access</h2><p>Create your VIBEBOX account or sign in with email or Google. After signing in, visit Profile to edit your member details.</p>  <div id="account-signed-out">
-    <label for="account-name" style="display:block;margin:12px 0 6px;font-weight:800">Display name (for new accounts)</label>
-    <input id="account-name" maxlength="30" autocomplete="nickname" placeholder="Choose your VIBEBOX name" style="width:100%;padding:13px;border-radius:12px;border:1px solid #52607b;margin-bottom:10px">
-    <label for="account-email" style="display:block;margin:8px 0 6px;font-weight:800">Email address</label>
-    <input id="account-email" type="email" autocomplete="email" placeholder="you@example.com" style="width:100%;padding:13px;border-radius:12px;border:1px solid #52607b;margin-bottom:10px">
-    <label for="account-password" style="display:block;margin:8px 0 6px;font-weight:800">Password</label>
-    <input id="account-password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" style="width:100%;padding:13px;border-radius:12px;border:1px solid #52607b;margin-bottom:12px">
-    <div style="display:flex;gap:9px;flex-wrap:wrap">
-      <button id="account-register" type="button" class="action">Create account</button>
-      <button id="account-login" type="button" class="action">Sign in</button>
-      <button id="account-google" type="button" class="action" style="background:#fff;color:#101c35">Continue with Google</button>
-    </div>
-  </div></section><section class="coming-panel"><h2>App preferences</h2><p>Language, privacy and notification controls will be added here.</p><p>Use the language selector at the top of the app for now.</p></section></div><h2>Your VIBEBOX preferences</h2><p>Account preferences, language, privacy and notification controls will live here.</p><p>Use the language selector at the top of the app for now.</p></section></div>
+<div class="page-view" id="page-settings">
+<section class="coming-panel">
+ <div class="pill">⚙️ SETTINGS & ACCOUNT</div><h2>Account access</h2>
+ <p>Create your VIBEBOX account or sign in with email or Google. After signing in, visit Profile to edit your member details.</p>
+ <div id="account-signed-out">
+  <label for="account-name" style="display:block;margin:12px 0 6px;font-weight:800">Display name (for new accounts)</label>
+  <input id="account-name" maxlength="30" autocomplete="nickname" placeholder="Choose your VIBEBOX name" style="width:100%;padding:13px;border-radius:12px;border:1px solid #52607b;margin-bottom:10px">
+  <label for="account-email" style="display:block;margin:8px 0 6px;font-weight:800">Email address</label>
+  <input id="account-email" type="email" autocomplete="email" placeholder="you@example.com" style="width:100%;padding:13px;border-radius:12px;border:1px solid #52607b;margin-bottom:10px">
+  <label for="account-password" style="display:block;margin:8px 0 6px;font-weight:800">Password</label>
+  <input id="account-password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" style="width:100%;padding:13px;border-radius:12px;border:1px solid #52607b;margin-bottom:12px">
+  <div style="display:flex;gap:9px;flex-wrap:wrap">
+   <button id="account-register" type="button" class="action">Create account</button>
+   <button id="account-login" type="button" class="action">Sign in</button>
+   <button id="account-google" type="button" class="action" style="background:#fff;color:#101c35">Continue with Google</button>
+  </div>
+ </div>
+</section>
+<section class="coming-panel"><h2>App preferences</h2><p>Language, privacy and notification controls will be added here.</p><p>Use the language selector at the top of the app for now.</p></section>
+</div>
 <div class="page-view active" id="page-home-extras" data-page="home"><div class="progress"><span id="progress-fill"></span></div><div style="font-size:12px;color:#68728a;margin-top:7px" id="progress-label">0 of 5 experiences explored</div><section class="xp-panel" id="xp-panel"><div class="xp-row"><div><h3>⭐ VIBE LEVEL</h3><p id="xp-level">Vibe Starter · Level 1</p></div><strong id="xp-total">0 XP</strong></div><p class="xp-small" id="xp-next">Complete activities to earn points.</p><div class="xp-bar"><span id="xp-fill"></span></div></section><div class="level-toast" id="level-toast">🎉 LEVEL UP!</div>
 </div>
 <div class="page-view active" id="page-home-footer" data-page="home"><section class="sharebar"><div><strong id="share-title">Found a vibe? Pass it on.</strong><p id="share-text">Send today's VIBEBOX to your people. Let the group chat decide.</p></div><button onclick="shareVibe()" id="share-button">Share VIBEBOX ↗</button></section>
