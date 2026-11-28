@@ -373,9 +373,9 @@ body{background:#fff;color:#18243b}
 <div class="panel"><h3>🛡️ Privacy & safety</h3><p>Review what you share publicly. Avoid posting passwords, bank details or sensitive personal information.</p><button onclick="showVibePage('profile')">Review profile</button><p><strong>Blocked members on this device</strong></p><div id="vibebox-blocked-list">Sign in to manage your blocked list.</div></div>
 <div class="panel"><h3>🌍 Language</h3><p>Change the app language.</p><button onclick="document.querySelector('#language-select')?.scrollIntoView({behavior:'smooth'})">Language options</button></div>
 <div class="panel"><h3>👤 Account</h3><p>Manage your account and profile.</p><button onclick="showVibePage('account')">Account page</button> <button onclick="showVibePage('profile')">Profile</button></div>
-<div class="panel"><h3>🆘 Help & support</h3><p>Report a problem or ask for help.</p><button onclick="showVibePage('help')">Open help centre</button></div>
+<div class="panel" id="admin-moderation-card" hidden><h3>🛡️ Moderation</h3><p>Authorised moderators can review community reports.</p><button type="button" onclick="showVibePage(&quot;admin&quot;)">Open moderation centre</button></div><div class="panel"><h3>🆘 Help & support</h3><p>Report a problem or ask for help.</p><button onclick="showVibePage('help')">Open help centre</button></div>
 <div class="panel"><h3>📱 Data & device</h3><p>Clear locally saved game and XP progress on this device.</p><button id="vb-reset-progress" class="danger">Reset local progress</button></div>
-</div></section></div><div class="page-view active" id="page-home-extras" data-page="home"><div class="progress"><span id="progress-fill"></span></div><div style="font-size:12px;color:#68728a;margin-top:7px" id="progress-label">0 of 5 experiences explored</div><section class="xp-panel" id="xp-panel"><div class="xp-row"><div><h3>⭐ VIBE LEVEL</h3><p id="xp-level">Vibe Starter · Level 1</p></div><strong id="xp-total">0 XP</strong></div><p class="xp-small" id="xp-next">Complete activities to earn points.</p><div class="xp-bar"><span id="xp-fill"></span></div></section><div class="level-toast" id="level-toast">🎉 LEVEL UP!</div>
+</div></section></div><div class="page-view" id="page-admin" data-page="admin" style="display:none"><section class="panel" style="padding:20px"><h2>🛡️ VIBEBOX moderation centre</h2><p>Private report queue for authorised moderators. Review reports carefully; this dashboard does not automatically delete content or suspend accounts.</p><div id="admin-access-status" role="status">Checking moderator access…</div><div id="admin-report-queue"></div></section></div><div class="page-view active" id="page-home-extras" data-page="home"><div class="progress"><span id="progress-fill"></span></div><div style="font-size:12px;color:#68728a;margin-top:7px" id="progress-label">0 of 5 experiences explored</div><section class="xp-panel" id="xp-panel"><div class="xp-row"><div><h3>⭐ VIBE LEVEL</h3><p id="xp-level">Vibe Starter · Level 1</p></div><strong id="xp-total">0 XP</strong></div><p class="xp-small" id="xp-next">Complete activities to earn points.</p><div class="xp-bar"><span id="xp-fill"></span></div></section><div class="level-toast" id="level-toast">🎉 LEVEL UP!</div>
 </div>
 <div class="page-view active" id="page-home-footer" data-page="home"><section class="sharebar"><div><strong id="share-title">Found a vibe? Pass it on.</strong><p id="share-text">Send today's VIBEBOX to your people. Let the group chat decide.</p></div><button onclick="shareVibe()" id="share-button">Share VIBEBOX ↗</button></section>
 <footer class="footer"><b>VIBEBOX</b> · A little surprise can change the whole day.<br>Built for Nigeria, open to the world. <span id="year"></span></footer></div></main><div class="toast" id="toast">Copied!</div>
@@ -611,6 +611,37 @@ const directoryRef = ref(db, "publicDirectory");
 const supportRef = ref(db,"supportTickets");
 document.getElementById("help-submit")?.addEventListener("click",async()=>{const user=auth.currentUser,status=document.getElementById("help-status"),message=document.getElementById("help-message").value.trim(),category=document.getElementById("help-category").value,reference=document.getElementById("help-reference").value.trim();if(!user||user.isAnonymous){status.textContent="Please create an account or sign in in Settings before submitting.";return;}if(message.length<10){status.textContent="Please provide at least 10 characters so we can understand the issue.";return;}const button=document.getElementById("help-submit");button.disabled=true;status.textContent="Submitting securely…";try{await push(ref(db,"supportTickets/"+user.uid),{uid:user.uid,email:user.email||"",category,reference,message,status:"open",createdAt:Date.now()});document.getElementById("help-message").value="";document.getElementById("help-reference").value="";status.textContent="Your enquiry has been submitted. Thank you."; }catch(e){console.error(e);status.textContent="Could not submit. Firebase supportTickets rules must be enabled; please try again later.";}finally{button.disabled=false;}});
 onAuthStateChanged(auth,user=>{const box=document.getElementById("my-help-reports");if(!box)return;if(!user||user.isAnonymous){box.textContent="Sign in to view your submitted enquiries.";return;}onValue(ref(db,"supportTickets/"+user.uid),snap=>{box.replaceChildren();if(!snap.exists()){box.textContent="No enquiries submitted yet.";return;}snap.forEach(ch=>{const v=ch.val(),item=document.createElement("div");item.style.cssText="padding:12px;border-bottom:1px solid #dfe5ee";const title=document.createElement("strong");title.textContent=v.category||"Enquiry";const desc=document.createElement("p");desc.textContent=v.message||"";const state=document.createElement("small");state.textContent="Status: "+(v.status||"submitted")+" · "+(v.createdAt?new Date(v.createdAt).toLocaleString():"");item.append(title,desc,state);box.append(item);});});});
+let stopAdminReports = null;
+function renderAdminReports(snapshot){
+ const box=document.getElementById("admin-report-queue");if(!box)return;box.replaceChildren();
+ if(!snapshot.exists()){box.textContent="No reports are currently in the queue.";return;}
+ const rows=[];snapshot.forEach(child=>rows.push({id:child.key,...(child.val()||{})}));
+ rows.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ rows.forEach(report=>{
+  const card=document.createElement("article");card.style.cssText="border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin:12px 0;background:#fff";
+  const heading=document.createElement("strong");heading.textContent=(report.targetType||"Content")+" report · "+(report.status||"pending");
+  const reason=document.createElement("p");reason.textContent=report.reason||"No reason supplied.";
+  const meta=document.createElement("small");meta.textContent="Report ID: "+report.id+" · Submitted: "+(report.createdAt?new Date(report.createdAt).toLocaleString():"Unknown")+" · Reporter: "+(report.reporterUid||"Unknown")+" · Target owner: "+(report.targetOwnerUid||"Unknown");
+  card.append(heading,reason,meta);box.append(card);
+ });
+}
+onAuthStateChanged(auth,async user=>{
+ const card=document.getElementById("admin-moderation-card"),status=document.getElementById("admin-access-status");
+ if(stopAdminReports){stopAdminReports();stopAdminReports=null;}
+ if(card)card.hidden=true;
+ if(!status)return;
+ const queue=document.getElementById("admin-report-queue");if(queue)queue.replaceChildren();
+ if(!user||user.isAnonymous){status.textContent="Sign in with an authorised moderator account to access this area.";return;}
+ status.textContent="Checking moderator permissions…";
+ try{
+  const role=await get(ref(db,"adminUsers/"+user.uid));
+  if(role.val()!==true){status.textContent="Access restricted. This account is not registered as a VIBEBOX moderator.";return;}
+  if(card)card.hidden=false;
+  status.textContent="Moderator access confirmed. Reports are displayed newest first.";
+  const handler=onValue(ref(db,"reports"),renderAdminReports,error=>{status.textContent="Could not load reports. Check Firebase read rules for authorised moderators.";console.warn("Admin reports:",error);});
+  stopAdminReports=()=>handler();
+ }catch(error){status.textContent="Moderator access could not be verified. Check Firebase adminUsers read rules.";console.warn("Admin access:",error);}
+});
 let directoryMembers = {}, acceptedFriends = {}, activeChatUid = "", stopChatListener = null;
 const accountMessage = document.getElementById("account-message");
 const sayAccount = (message) => { document.querySelectorAll("[id=\"account-message\"]").forEach(el => { el.textContent = message; }); };
