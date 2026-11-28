@@ -243,7 +243,7 @@ body{background:#fff;color:#18243b}
  <p id="home-post-status" role="status" class="media-note"></p>
 </section>
 <section class="social-feed-section"><div class="feed-heading"><div><h2>VIBEBOX Feed</h2><p>Fresh posts, photos, videos and conversations from members</p></div><span class="feed-live">● COMMUNITY</span></div><div class="feed-filter-bar" id="home-feed-filters" aria-label="Filter feed"><button type="button" class="feed-filter active" data-feed-filter="all">✨ All</button><button type="button" class="feed-filter" data-feed-filter="photo">🖼️ Photos</button><button type="button" class="feed-filter" data-feed-filter="video">🎬 Videos</button><button type="button" class="feed-filter" data-feed-filter="song">🎵 Music</button><button type="button" class="feed-filter" data-feed-filter="text">📝 Text</button></div><div id="home-social-feed" aria-live="polite"><p>Loading community posts…</p></div></section>
-<section class="vb-game-ad" role="complementary" aria-label="VIBEBOX games promotion"><div class="vb-game-ad-art"><span>🎮</span><i>✦</i><b>XP</b></div><div class="vb-game-ad-copy"><small>TAKE A BREAK · EARN XP</small><h2>Ready to play?</h2><p>Brain teasers, quick challenges and fun games are waiting in the VIBEBOX Arcade.</p><button type="button" onclick="showVibePage('games')">Explore all games <span>→</span></button></div><div class="vb-game-ad-count">4+<small>GAMES</small></div></section>
+
 <section class="daily"><div><div class="pill" style="color:#46551f">✦ THE DAILY SURPRISE</div><h2 id="daily-title">Your next “wait… what?” moment.</h2><p id="daily-sub">Five quick stops. Pick one and let the good vibes begin.</p></div><div class="date" id="today"></div><div class="daily-extra"><div id="streak-display" class="streak">🔥 1-day vibe streak</div><button class="daily-go" id="daily-go" onclick="openDailySurprise()">Try today’s surprise</button><button class="daily-share" onclick="shareDailyWhatsApp()">Share today’s surprise on WhatsApp</button></div></section>
 <div class="sectionhead"><div><h2 id="section-title">Daily fun and challenges</h2><p id="section-sub">Games and quick activities are available in their own section too.</p></div><button class="daily-go" onclick="showVibePage('games')">Open Games 🎮</button></div>
 <section class="grid" id="experiences">
@@ -1387,6 +1387,71 @@ body{background:#07132d}
  .vb-game-ad{gap:10px!important;padding:13px!important}
  .vb-game-ad-art{width:54px;height:54px;flex-basis:54px}
  .vb-game-ad-count{font-size:20px}
+}
+</style>
+
+<style id="vb-mobile-first-screen-fix">
+/* Keep VIBEBOX comfortable and complete on phone screens */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{margin:0}
+.top{width:100%;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+.top .nav{width:100%;min-width:0;gap:10px;flex-wrap:wrap}
+.navright{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 clamp(12px,3.5vw,28px) 45px}
+.page-nav{width:100%;max-width:100%;display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:10px 0 13px;gap:7px}
+.page-nav button{flex:0 0 auto;white-space:nowrap;font-size:13px;padding:10px 12px}
+.page-view{width:100%;min-width:0;max-width:100%;overflow-wrap:anywhere}
+#page-home{width:100%;max-width:820px;margin:0 auto}
+#page-home .vb-home-top{width:100%;margin:7px 0 15px}
+#page-home .vibe-stories,#page-home .social-composer,#page-home .social-feed-section{width:100%;max-width:100%;min-width:0}
+#page-home .vibe-stories-list,#page-home .feed-filter-bar{max-width:100%;overflow-x:auto}
+.social-composer textarea,.social-composer input,.social-composer select,.story-create textarea{min-width:0;max-width:100%}
+.social-post-card,.notification-item,.discover-card,.profile-showcase{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.social-post-card img,.social-post-card video,.media-post img,.media-post video{max-width:100%;height:auto}
+#page-home .composer-fields{grid-template-columns:minmax(0,1fr)}
+#page-home .composer-bottom{align-items:flex-start}
+#page-home .feed-heading{align-items:flex-start}
+#page-home .feed-heading>div{min-width:0}
+#page-home .feed-filter{flex:0 0 auto}
+#page-home .vb-home-greeting{min-width:0}
+#page-home .vb-home-greeting h2{overflow-wrap:anywhere}
+#page-home .vb-home-composer-shortcut{min-width:0}
+#page-home .vb-home-composer-shortcut>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#page-home .vibe-explore-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#page-home .social-post-card .post-actions{gap:6px}
+@media(max-width:600px){
+ .top{padding-top:10px;padding-bottom:12px}
+ .top .nav{align-items:center}
+ .brand{font-size:20px;gap:7px}
+ .vibe-logo-mark{width:34px;height:34px}
+ .navright .pill{display:none}
+ .lang{max-width:116px;font-size:12px;padding:8px}
+ .wrap{padding:0 12px 34px}
+ .page-nav{position:sticky;top:0;z-index:20;background:#07152fee;backdrop-filter:blur(16px);margin:0 -12px;padding:9px 12px 11px;width:calc(100% + 24px)}
+ .page-nav button{font-size:12px;padding:9px 11px;border-radius:11px}
+ #page-home .vb-home-top{padding:13px;border-radius:18px}
+ .vb-home-brand>strong{font-size:18px}
+ .vb-home-mark{width:34px;height:34px;font-size:21px}
+ .vb-home-tools button{width:34px;height:34px}
+ .vb-home-greeting{gap:7px;margin:17px 0 13px}
+ .vb-home-greeting h2{font-size:clamp(17px,5vw,21px);line-height:1.25}
+ .vb-home-greeting p{font-size:12px}
+ .vb-level-chip{padding:8px 10px;font-size:11px}
+ #page-home .vibe-stories{padding:5px 0 10px}
+ #page-home .social-composer{padding:13px;border-radius:17px}
+ #page-home .social-feed-section{margin:19px 0}
+ #page-home .feed-heading h2{font-size:19px}
+ #page-home .social-post-card{padding:13px;border-radius:15px}
+ #page-home .post-actions button{font-size:11px;padding:8px}
+}
+@media(max-width:380px){
+ .wrap{padding-left:9px;padding-right:9px}
+ .page-nav{margin-left:-9px;margin-right:-9px;width:calc(100% + 18px);padding-left:9px;padding-right:9px}
+ .vb-home-greeting h2{font-size:17px}
+ .vb-home-greeting p{font-size:11px}
+ .vb-home-tools{gap:5px}
+ #page-home .vibe-explore-grid{grid-template-columns:1fr 1fr;gap:8px}
 }
 </style>
 </body>
