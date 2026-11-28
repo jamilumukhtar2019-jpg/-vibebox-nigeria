@@ -267,17 +267,18 @@ body{background:#fff;color:#18243b}
   <div id="account-profile-login-note" class="profile-login-note">Please sign in from Settings to create and edit your member profile.</div>
 
 
-  <div id="account-signed-in" hidden>
-    <div class="profile-hero-card">
-      <div class="profile-avatar-stage"><img id="account-avatar" alt="Member profile avatar" width="116" height="116" hidden><span id="account-avatar-emoji">😀</span></div>
-      <div class="profile-hero-details"><strong id="account-display-name"></strong><div id="account-user-email" style="color:#c7cee0;font-size:13px"></div><div id="account-user-handle" style="color:#d8ff58;font-size:13px"></div><p id="profile-bio-preview" style="color:#d8deeb;margin:8px 0 0"></p></div>
-    </div>
     <div class="profile-showcase" style="margin:18px 0;background:#fff;color:#18243b;border-radius:20px;padding:17px">
 <div class="profile-stat-row" style="display:flex;gap:12px;flex-wrap:wrap"><div class="profile-stat"><strong id="profile-friends-count">0</strong><small>Friends</small></div><div class="profile-stat"><strong id="profile-followers-count">—</strong><small>Followers</small></div><div class="profile-stat"><strong id="profile-post-count">0</strong><small>Posts</small></div></div>
 <div class="profile-tabs" style="display:flex;gap:8px;overflow-x:auto;margin:16px 0"><button type="button" class="profile-tab active" data-profile-tab="posts">📝 Posts</button><button type="button" class="profile-tab" data-profile-tab="reels">🎬 Reels</button><button type="button" class="profile-tab" data-profile-tab="gallery">🖼️ Gallery</button><button type="button" class="profile-tab" data-profile-tab="documents">📄 Documents</button></div>
 <div id="profile-showcase-content"><p class="feed-empty">Your posts, reels, pictures and public links will appear here.</p></div>
 <p class="small-note" style="color:#68758a">Reels and gallery currently display posts shared to VIBEBOX with media links. Direct uploads will be added when storage is available.</p>
-</div><h3 style="margin:20px 0 8px">Edit your member profile</h3>
+</div>
+  <div id="account-signed-in" hidden>
+    <div class="profile-hero-card">
+      <div class="profile-avatar-stage"><img id="account-avatar" alt="Member profile avatar" width="116" height="116" hidden><span id="account-avatar-emoji">😀</span></div>
+      <div class="profile-hero-details"><strong id="account-display-name"></strong><div id="account-user-email" style="color:#c7cee0;font-size:13px"></div><div id="account-user-handle" style="color:#d8ff58;font-size:13px"></div><p id="profile-bio-preview" style="color:#d8deeb;margin:8px 0 0"></p></div>
+    </div>
+<h3 style="margin:20px 0 8px">Edit your member profile</h3>
     <label for="profile-username" style="display:block;margin:10px 0 5px;font-weight:800">Username</label>
     <input id="profile-username" maxlength="20" placeholder="e.g. vibe_creator" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:9px">
     <label for="profile-bio" style="display:block;margin:8px 0 5px;font-weight:800">About me</label>
