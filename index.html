@@ -855,13 +855,19 @@ document.addEventListener("click", async (event) => {
     const result = await createUserWithEmailAndPassword(auth, email, password);
     try { await updateProfile(result.user, { displayName: name }); }
     catch (profileError) { console.warn("Display name could not be updated:", profileError); }
+    const newMemberProfile = {
+      uid: result.user.uid, displayName: name, email: result.user.email || email,
+      avatar: "😀", updatedAt: Date.now()
+    };
     try {
-      await set(ref(db, "profiles/" + result.user.uid), {
-        uid: result.user.uid, displayName: name, email: result.user.email || email,
-        avatar: "😀", updatedAt: Date.now()
+      await set(ref(db, "profiles/" + result.user.uid), newMemberProfile);
+      await set(ref(db, "publicDirectory/" + result.user.uid), {
+        uid: result.user.uid, displayName: name, username: "", location: "",
+        avatar: "😀", photoURL: "", bio: "", updatedAt: Date.now()
       });
     } catch (saveError) {
-      console.warn("Account created, but profile details could not be saved:", saveError);
+      console.warn("Account created, but profile or directory details could not be saved:", saveError);
+      sayAccount("Account created, but profile details could not be saved: " + (saveError.code || saveError.message));
     }
     sayAccount("Your account has been created. Welcome to VIBEBOX, " + name + "!");
     showAccount(auth.currentUser);
@@ -3142,7 +3148,15 @@ document.addEventListener("click",function(e){
 </script>
 
 <script>
-(function(){function restorePage(){try{const p=sessionStorage.getItem('vb-last-page');if(p&&document.getElementById('page-'+p)&&typeof window.showVibePage==='function')window.showVibePage(p);}catch(e){}}document.addEventListener('DOMContentLoaded',restorePage);window.addEventListener('pageshow',restorePage);setTimeout(restorePage,900);})();
+/* Always begin at the sign-in / registration screen when the site is opened. */
+(function(){
+ function openAccountFirst(){
+  if(typeof window.showVibePage==="function") window.showVibePage("account");
+ }
+ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",openAccountFirst,{once:true});
+ else openAccountFirst();
+ window.addEventListener("pageshow",openAccountFirst);
+})();
 </script>
 
 <!-- VIBEBOX profile resilient loader and tabs -->
