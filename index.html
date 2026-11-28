@@ -317,7 +317,7 @@ body{background:#fff;color:#18243b}
  </section>
 </div>
 <div class="page-view" id="page-games">
-<section class="arcade" id="vibe-games"><div class="arcade-head"><div><div class="pill">🎮 VIBEBOX ARCADE</div><h2>VIBE GAMES</h2><p>Play quick games, challenge your brain and chase your high score.</p></div><div class="arcade-tabs"><span>SOLO PLAY</span><span>XP READY</span><span>COMING: MULTIPLAYER</span></div></div>
+<section class="arcade" id="vibe-games"><div class="arcade-head"><div><div class="pill">🎮 VIBEBOX ARCADE</div><h2>VIBE GAMES</h2><p>Play quick games, challenge your brain and chase your high score.</p></div><div class="arcade-tabs"><span>SOLO PLAY</span><span>XP READY</span><span>COMING: MULTIPLAYER</span></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" class="media-refresh" onclick="shuffleVibeGames()">🔀 Shuffle games</button><span id="game-shuffle-status" style="font-size:12px;color:#d0d9eb">Games keep rotating for a fresh challenge</span></div></div>
 <div class="game-grid">
 <article class="game-tile" style="background:#d8ff58"><div style="font-size:30px">⚡</div><h3>Tap Rush</h3><p>Tap as many times as possible before the 10-second timer ends.</p><div class="game-area" id="tap-area"><button onclick="startTapRush()">Start 10 seconds</button><div class="game-score" id="tap-score">Taps: 0</div><div class="game-result" id="tap-result"></div></div></article>
 <article class="game-tile" style="background:#ffad58"><div style="font-size:30px">🔢</div><h3>Guess the Number</h3><p>I'm thinking of a number from 1 to 20. Can you find it in 5 tries?</p><div class="game-area"><input id="guess-input" type="number" min="1" max="20" placeholder="1–20"><button onclick="guessNumber()">Guess</button><button onclick="resetGuess()">New game</button><div class="game-result" id="guess-result">5 tries remaining.</div></div></article>
@@ -618,6 +618,16 @@ document.getElementById("media-clear")?.addEventListener("click",()=>{
  if(confirm("Clear all VIBEBOX media posts saved on this device?")){localStorage.removeItem(MEDIA_KEY);renderMediaPosts();}
 });
 renderMediaPosts();
+
+// Random game order for each visitor; refreshes periodically without changing the game content.
+function shuffleVibeGames(){
+ const grid=document.querySelector("#vibe-games .game-grid");if(!grid)return;
+ const cards=Array.from(grid.children);for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
+ cards.forEach(card=>grid.appendChild(card));
+ const status=document.getElementById("game-shuffle-status");if(status)status.textContent="🔄 Fresh game order — next shuffle in 25 seconds";
+}
+shuffleVibeGames();
+setInterval(()=>{const grid=document.querySelector("#vibe-games .game-grid");if(!grid)return;if(grid.contains(document.activeElement))return;shuffleVibeGames();},25000);
 
 // Arcade mini-games (self-contained; no external libraries)
 let tapTimer=null,tapCount=0,tapActive=false;function startTapRush(){if(tapActive)return;tapCount=0;tapActive=true;document.getElementById("tap-score").textContent="Taps: 0";const area=document.getElementById("tap-area");area.querySelector("button").textContent="TAP ME!";area.querySelector("button").onclick=function(){if(tapActive){tapCount++;document.getElementById("tap-score").textContent="Taps: "+tapCount;}};document.getElementById("tap-result").textContent="Go!";tapTimer=setTimeout(()=>{tapActive=false;area.querySelector("button").textContent="Play again";area.querySelector("button").onclick=startTapRush;document.getElementById("tap-result").textContent="Time! You scored "+tapCount+" taps.";if(tapCount>=20)done(6)},10000);}
