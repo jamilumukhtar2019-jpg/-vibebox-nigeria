@@ -619,15 +619,21 @@ document.getElementById("media-clear")?.addEventListener("click",()=>{
 });
 renderMediaPosts();
 
-// Random game order for each visitor; refreshes periodically without changing the game content.
+// Personalised arcade rotation: random starting order, then a guaranteed visible change.
 function shuffleVibeGames(){
  const grid=document.querySelector("#vibe-games .game-grid");if(!grid)return;
- const cards=Array.from(grid.children);for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
+ const cards=Array.from(grid.children);if(cards.length<2)return;
+ for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
  cards.forEach(card=>grid.appendChild(card));
- const status=document.getElementById("game-shuffle-status");if(status)status.textContent="🔄 Fresh game order — next shuffle in 25 seconds";
+ const status=document.getElementById("game-shuffle-status");if(status)status.textContent="🎲 Your game order is ready — games rotate every 12 seconds";
+}
+function rotateVibeGames(){
+ const grid=document.querySelector("#vibe-games .game-grid");if(!grid||grid.children.length<2)return;
+ grid.appendChild(grid.firstElementChild);
+ const status=document.getElementById("game-shuffle-status");if(status)status.textContent="🎮 Games are changing — next change in 12 seconds";
 }
 shuffleVibeGames();
-setInterval(()=>{const grid=document.querySelector("#vibe-games .game-grid");if(!grid)return;if(grid.contains(document.activeElement))return;shuffleVibeGames();},25000);
+setInterval(rotateVibeGames,12000);
 
 // Arcade mini-games (self-contained; no external libraries)
 let tapTimer=null,tapCount=0,tapActive=false;function startTapRush(){if(tapActive)return;tapCount=0;tapActive=true;document.getElementById("tap-score").textContent="Taps: 0";const area=document.getElementById("tap-area");area.querySelector("button").textContent="TAP ME!";area.querySelector("button").onclick=function(){if(tapActive){tapCount++;document.getElementById("tap-score").textContent="Taps: "+tapCount;}};document.getElementById("tap-result").textContent="Go!";tapTimer=setTimeout(()=>{tapActive=false;area.querySelector("button").textContent="Play again";area.querySelector("button").onclick=startTapRush;document.getElementById("tap-result").textContent="Time! You scored "+tapCount+" taps.";if(tapCount>=20)done(6)},10000);}
