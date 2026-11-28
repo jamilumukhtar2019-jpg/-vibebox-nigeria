@@ -743,16 +743,22 @@ const accountMessage = document.getElementById("account-message");
 const sayAccount = (message) => { document.querySelectorAll("[id=\"account-message\"]").forEach(el => { el.textContent = message; }); };
 
 function showAccount(user) {
-  const permanentUser = user && !user.isAnonymous;
-  document.querySelectorAll('[id="account-signed-out"]').forEach(el => el.hidden = !!permanentUser);
+  const permanentUser = !!(user && !user.isAnonymous);
+  document.querySelectorAll('[id="account-signed-out"]').forEach(el => el.hidden = permanentUser);
   document.querySelectorAll('[id="account-signed-in"]').forEach(el => el.hidden = !permanentUser);
   const profileLoginNote = document.getElementById("account-profile-login-note");
-  if (profileLoginNote) profileLoginNote.hidden = !!permanentUser;
+  if (profileLoginNote) {
+    profileLoginNote.hidden = permanentUser;
+    profileLoginNote.textContent = permanentUser
+      ? ""
+      : "Your profile is ready. Sign in with your existing account to view your saved profile, posts and personal details.";
+  }
   if (permanentUser) {
-    const profileTitle=document.getElementById("vb-profile-title");if(profileTitle)profileTitle.textContent=user.displayName||"Your profile";
+    const profileTitle = document.getElementById("vb-profile-title");
+    if (profileTitle) profileTitle.textContent = user.displayName || user.email?.split("@")[0] || "Your profile";
     const displayName = document.getElementById("account-display-name");
     const email = document.getElementById("account-user-email");
-    if (displayName) displayName.textContent = user.displayName || "VIBEBOX member";
+    if (displayName) displayName.textContent = user.displayName || user.email?.split("@")[0] || "VIBEBOX member";
     if (email) email.textContent = user.email || "";
     loadMemberProfile(user);
     startFriendFeatures(user);
@@ -764,20 +770,25 @@ async function loadMemberProfile(user) {
   try {
     const snap = await get(ref(db, "profiles/" + user.uid));
     const profile = snap.exists() ? snap.val() : {};
-    document.getElementById("profile-username").value = profile.username || "";
-    document.getElementById("profile-bio").value = profile.bio || "";
-    document.getElementById("profile-location").value = profile.location || "";
-    document.getElementById("profile-avatar-choice").value = profile.avatar || "😀";
-    document.getElementById("profile-photo-url").value = profile.photoURL || "";["headline","interests","website","social","document"].forEach(k=>{const el=document.getElementById("profile-"+k);if(el)el.value=profile[k]||"";});updateProfileCompletion();
-    document.getElementById("profile-bio-preview").textContent = profile.bio || "Add a short bio to introduce yourself.";
+    const setValue = (id, value) => { const el = document.getElementById(id); if (el) el.value = value; };
+    setValue("profile-username", profile.username || "");
+    setValue("profile-bio", profile.bio || "");
+    setValue("profile-location", profile.location || "");
+    setValue("profile-avatar-choice", profile.avatar || "😀");
+    setValue("profile-photo-url", profile.photoURL || "");
+    ["headline","interests","website","social","document"].forEach(k => setValue("profile-" + k, profile[k] || ""));
+    if (typeof updateProfileCompletion === "function") updateProfileCompletion();
+    const bioPreview = document.getElementById("profile-bio-preview");
+    if (bioPreview) bioPreview.textContent = profile.bio || "Add a short bio to introduce yourself.";
     const avatar = document.getElementById("account-avatar");
     const emoji = document.getElementById("account-avatar-emoji");
-    if (profile.photoURL || user.photoURL) {
+    if (avatar && emoji && (profile.photoURL || user.photoURL)) {
       avatar.src = profile.photoURL || user.photoURL; avatar.hidden = false; emoji.hidden = true;
-    } else {
+    } else if (avatar && emoji) {
       avatar.hidden = true; avatar.removeAttribute("src"); emoji.hidden = false; emoji.textContent = profile.avatar || "😀";
     }
-    document.getElementById("account-user-handle").textContent = profile.username ? "@" + profile.username : "Choose your username";
+    const handle = document.getElementById("account-user-handle");
+    if (handle) handle.textContent = profile.username ? "@" + profile.username : "Choose your username";
     if(!user.isAnonymous)set(ref(db,"publicDirectory/"+user.uid),{uid:user.uid,displayName:user.displayName||"VIBEBOX member",username:profile.username||"",location:profile.location||"",avatar:profile.avatar||"😀",photoURL:profile.photoURL||"",bio:profile.bio||"",updatedAt:Date.now()}).catch(e=>console.warn(e));
   } catch (error) {
     console.error("Profile load error:", error);
