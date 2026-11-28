@@ -1588,18 +1588,16 @@ body{margin:0}
  <button type="button" class="vb-tab vb-more-tab" aria-label="More pages" onclick="openVibeMoreMenu()"><span>☰</span><small>More</small></button>
 </nav>
 <div id="vb-camera-studio" class="vb-camera-studio" hidden>
- <header class="vb-camera-top"><button type="button" onclick="closeVibeCameraStudio()" aria-label="Close camera">✕</button><strong>VIBEBOX <span>CREATE</span></strong><button type="button" onclick="vbFlipCamera()" aria-label="Switch camera">↻</button></header>
+ <header class="vb-camera-top"><button type="button" onclick="closeVibeCameraStudio()" aria-label="Close camera">✕</button><strong>VIBEBOX <span>CREATE</span></strong><button type="button" onclick="vbFlipCamera()" aria-label="Switch camera">↻ <small>Flip</small></button></header>
  <section class="vb-capture-tools" aria-label="Camera shortcuts">
-  <button type="button" class="vb-moment-circle" onclick="closeVibeCameraStudio();showVibePage('home');document.getElementById('vibe-stories-list')?.scrollIntoView({behavior:'smooth',block:'center'})"><span>◉</span><small>Moments</small></button>
   <div class="vb-sound-center"><span>SOUND</span><button type="button" onclick="document.getElementById('vb-quick-music-file').click()">♫ Add music</button></div>
-  <div class="vb-camera-quick-row"><button type="button" onclick="vbToggleQuickPanel('vb-quick-filters')">◐ Filters</button><button type="button" onclick="document.getElementById('vb-camera-file').click()">▧ Upload</button></div>
   <div id="vb-quick-filters" class="vb-quick-panel"><strong>Filters</strong><button type="button" onclick="vbApplyFilter('none',this)">Original</button><button type="button" onclick="vbApplyFilter('warm',this)">Warm</button><button type="button" onclick="vbApplyFilter('mono',this)">B&amp;W</button><button type="button" onclick="vbApplyFilter('vivid',this)">Vivid</button><button type="button" onclick="vbApplyFilter('cool',this)">Cool</button><button type="button" onclick="vbApplyFilter('dream',this)">Dream</button></div>
 
  </section>
  <div class="vb-recording-timer-slot"><div id="vb-camera-recording" class="vb-camera-recording" hidden>● REC <span id="vb-camera-timer">00:00</span></div></div>
  <div class="vb-camera-stage"><div id="vb-camera-text-overlay" class="vb-camera-text-overlay" hidden></div><video id="vb-camera-live" autoplay playsinline muted></video><canvas id="vb-camera-canvas" hidden></canvas><img id="vb-camera-photo-preview" hidden alt="Captured photo preview"><video id="vb-camera-video-preview" playsinline controls hidden></video><div id="vb-camera-hint" class="vb-camera-hint">Getting your camera ready…</div></div>
  <div class="vb-duration-strip" aria-label="Video length"><span>LENGTH</span><button type="button" class="active" data-duration="15" onclick="vbSetRecordLength(15,this)">15s</button><button type="button" data-duration="30" onclick="vbSetRecordLength(30,this)">30s</button><button type="button" data-duration="45" onclick="vbSetRecordLength(45,this)">45s</button><button type="button" data-duration="60" onclick="vbSetRecordLength(60,this)">60s</button><button type="button" data-duration="180" onclick="vbSetRecordLength(180,this)">3m</button></div>
- <div class="vb-camera-controls"><button type="button" class="vb-camera-upload" onclick="document.getElementById('vb-camera-file').click()">▧<small>Gallery</small></button><button type="button" id="vb-camera-shutter" class="vb-camera-shutter" onclick="vbCaptureMedia()" aria-label="Capture"></button><div class="vb-mode-flip-stack"><div class="vb-camera-mode"><button type="button" class="active" data-mode="photo" onclick="vbSetCameraMode('photo')">PHOTO</button><button type="button" data-mode="video" onclick="vbSetCameraMode('video')">VIDEO</button></div><button type="button" id="vb-camera-flip" class="vb-camera-upload" onclick="vbFlipCamera()">↻<small>Flip</small></button></div></div>
+ <div class="vb-camera-controls"><button type="button" class="vb-camera-upload" onclick="document.getElementById('vb-camera-file').click()">▧<small>Gallery</small></button><button type="button" id="vb-camera-shutter" class="vb-camera-shutter" onpointerdown="vbShutterDown(event)" onpointerup="vbShutterUp(event)" onpointercancel="vbShutterUp(event)" oncontextmenu="return false" aria-label="Tap for photo, hold for video"></button><button type="button" class="vb-camera-upload vb-effects-shortcut" onclick="vbToggleEditMenu()">✦<small>Effects</small></button></div>
  <input id="vb-camera-file" type="file" accept="image/*,video/*" hidden onchange="vbPreviewChosenMedia(this)"><input id="vb-quick-music-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" hidden onchange="vbChooseMusic(this)">
  <section id="vb-camera-editor" class="vb-camera-editor" hidden>
  <div class="vb-editor-heading"><div><small>YOUR CREATION</small><h3>EDIT VIDEO · Before posting</h3></div><button type="button" onclick="vbBackToCamera()">← Camera</button></div>
@@ -1667,6 +1665,9 @@ async function vbPreparePost(){
 }
 function vbSetCameraMode(mode){vbCameraMode=mode;document.querySelectorAll(".vb-camera-mode button").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));const shutter=document.getElementById("vb-camera-shutter");shutter.classList.toggle("record",mode==="video");document.getElementById("vb-camera-status").textContent=mode==="live"?"Live streaming is not enabled yet.":"Ready for "+mode; if(mode==="live")document.getElementById("vb-camera-hint").textContent="Live streaming is coming soon. You can capture a photo or video now.";else if(vbCameraStream)vbStartCamera();}
 async function vbFlipCamera(){vbCameraFacing=vbCameraFacing==="environment"?"user":"environment";await vbStartCamera();}
+let vbShutterHoldTimer=null,vbShutterIsRecording=false,vbShutterPointer=null;
+function vbShutterDown(e){e.preventDefault();if(vbShutterHoldTimer||vbShutterIsRecording)return;vbShutterPointer=e.pointerId;vbShutterHoldTimer=setTimeout(()=>{vbShutterHoldTimer=null;vbShutterIsRecording=true;vbCameraMode="video";vbCaptureMedia();},320);}
+function vbShutterUp(e){e.preventDefault();if(vbShutterHoldTimer){clearTimeout(vbShutterHoldTimer);vbShutterHoldTimer=null;vbCameraMode="photo";vbCaptureMedia();}else if(vbShutterIsRecording){vbShutterIsRecording=false;if(vbCameraRecorder&&vbCameraRecorder.state==="recording")vbCameraRecorder.stop();vbCameraMode="photo";}vbShutterPointer=null;}
 async function vbCaptureMedia(){
  const live=document.getElementById("vb-camera-live"),canvas=document.getElementById("vb-camera-canvas"),status=document.getElementById("vb-camera-status");
  if(vbCameraMode==="live"){status.textContent="Live streaming is coming soon.";return;}
@@ -1850,3 +1851,26 @@ window.vbApplyFilter=vbApplyFilter;window.vbApplyTemplate=vbApplyTemplate;window
 function vbToggleEditMenu(){const editor=document.getElementById("vb-camera-editor");if(editor.hidden){if(!vbCameraMediaBlob){document.getElementById("vb-camera-status").textContent="Capture or choose a video first to open the editing tools.";return;}editor.hidden=false;}else editor.hidden=true;}
 </script></body>
 </html>
+<style id="vb-approved-camera-blueprint">
+/* Approved VIBEBOX camera blueprint layout */
+#vb-camera-studio{position:fixed!important;inset:0!important;z-index:9500!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#07111e!important;display:flex!important;flex-direction:column!important}
+#vb-camera-studio[hidden]{display:none!important}
+#vb-camera-studio .vb-camera-top{position:absolute!important;top:0;left:0;right:0;z-index:12;padding:calc(10px + env(safe-area-inset-top)) 16px 8px!important;background:linear-gradient(#0008,transparent)!important}
+#vb-camera-studio .vb-camera-top>button:last-child{display:flex!important;align-items:center;gap:4px!important}
+#vb-camera-studio .vb-capture-tools{position:absolute!important;top:calc(66px + env(safe-area-inset-top))!important;left:0;right:0;z-index:10;display:flex!important;justify-content:center!important;padding:0!important;margin:0!important;background:none!important}
+#vb-camera-studio .vb-sound-center{margin:0 auto!important}
+#vb-camera-studio .vb-camera-quick-row{position:absolute!important;right:12px!important;top:calc(150px + env(safe-area-inset-top))!important;display:flex!important;flex-direction:column!important;gap:12px!important}
+#vb-camera-studio .vb-camera-stage{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;margin:0!important;border-radius:0!important;order:0!important}
+#vb-camera-studio .vb-camera-stage #vb-camera-live,#vb-camera-studio .vb-camera-stage #vb-camera-photo-preview,#vb-camera-studio .vb-camera-stage #vb-camera-video-preview{width:100%!important;height:100%!important;object-fit:cover!important}
+#vb-camera-studio .vb-recording-timer-slot{position:absolute!important;top:calc(130px + env(safe-area-inset-top))!important;left:0;right:0;z-index:12!important;order:0!important}
+#vb-camera-studio .vb-duration-strip{position:absolute!important;bottom:calc(150px + env(safe-area-inset-bottom))!important;left:50%!important;transform:translateX(-50%)!important;width:min(90%,460px)!important;z-index:12!important;order:0!important}
+#vb-camera-studio .vb-camera-controls{position:absolute!important;bottom:calc(40px + env(safe-area-inset-bottom))!important;left:0!important;right:0!important;width:100%!important;max-width:none!important;z-index:12!important;display:flex!important;justify-content:space-around!important;align-items:center!important;order:0!important;margin:0!important;padding:0 18px!important;gap:12px!important}
+#vb-camera-studio .vb-camera-controls .vb-camera-upload{width:68px!important;height:68px!important;border-radius:50%!important}
+#vb-camera-studio .vb-camera-shutter{width:84px!important;height:84px!important;touch-action:none!important}
+#vb-camera-studio .vb-mode-flip-stack,#vb-camera-studio .vb-camera-mode,#vb-camera-studio #vb-camera-flip{display:none!important}
+#vb-camera-studio .vb-edit-menu-trigger{display:none!important}
+#vb-camera-studio .vb-camera-status,#vb-camera-studio .vb-camera-bottom{position:absolute!important;z-index:12!important;bottom:10px!important;left:0!important;right:0!important}
+#vb-camera-studio .vb-quick-panel.open{position:absolute!important;right:12px!important;top:calc(205px + env(safe-area-inset-top))!important;z-index:13!important;max-width:75vw!important}
+#vb-camera-studio .vb-camera-editor{position:absolute!important;inset:0!important;overflow:auto!important;z-index:30!important;background:#07111e!important;padding:18px!important}
+#vb-camera-studio .vb-camera-controls .vb-effects-shortcut{display:flex!important}
+</style>
