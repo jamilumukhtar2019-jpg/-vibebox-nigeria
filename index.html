@@ -577,6 +577,22 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
+// Backup delegated handler for Account sign-in, even if page markup is refreshed dynamically.
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest("#account-login");
+  if (!button) return;
+  event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+  const email = document.getElementById("account-email")?.value.trim();
+  const password = document.getElementById("account-password")?.value;
+  const status = document.querySelectorAll('[id="account-message"]');
+  const tell = (msg) => status.forEach(el => el.textContent = msg);
+  if (!email || !password) { tell("Enter your email and password."); alert("Enter your email and password."); return; }
+  tell("Signing in…"); button.disabled = true;
+  try { await signInWithEmailAndPassword(auth,email,password); tell("Sign-in successful!"); alert("Sign-in successful!"); showAccount(auth.currentUser); }
+  catch(e) { const msg = e.code==="auth/invalid-credential" ? "Email or password is incorrect." : "Sign-in failed: "+e.code; tell(msg); alert(msg); console.error(e); }
+  finally { button.disabled = false; }
+}, true);
+
 const postsRef = ref(db, "community/posts");
 const directoryRef = ref(db, "publicDirectory");
 const supportRef = ref(db,"supportTickets");
