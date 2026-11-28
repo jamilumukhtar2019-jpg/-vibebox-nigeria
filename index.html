@@ -207,7 +207,7 @@ body{background:#fff;color:#18243b}
 .post-comments-list{padding:7px 10px;background:#f8fafc;border-radius:12px;margin-top:10px}
 .post-comments-list p{margin:6px 0;line-height:1.4}
 @media(max-width:420px){.social-post-card{padding:15px}.post-actions button{font-size:11px;padding:9px 7px}}
-.member-search-result{background:#f6f8fc;border:1px solid #e1e7f0;border-radius:15px;padding:14px}.member-search-result .member-search-meta{color:#64748b;font-size:12px;margin:5px 0 10px;overflow-wrap:anywhere}</style>
+.member-search-result{background:#f6f8fc;border:1px solid #e1e7f0;border-radius:15px;padding:14px}.member-search-result .member-search-meta{color:#64748b;font-size:12px;margin:5px 0 10px;overflow-wrap:anywhere}.profile-upgrade-links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.profile-upgrade-links a{background:#d8ff58;color:#101c35;padding:9px 12px;border-radius:11px;text-decoration:none;font-weight:850}</style>
 </head>
 <body>
 <header class="top"><nav class="nav"><div class="brand">VIBE<span>BOX</span> ✦</div><div class="navright"><span class="pill">Naija energy. Every day.</span><select class="lang" id="language" aria-label="Choose language"><option value="en">English</option><option value="ha">Hausa</option><option value="yo">Yorùbá</option><option value="ig">Igbo</option></select></div></nav>
@@ -277,7 +277,7 @@ body{background:#fff;color:#18243b}
     <textarea id="profile-bio" maxlength="160" rows="2" placeholder="Tell the community a little about yourself" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:9px"></textarea>
     <label for="profile-location" style="display:block;margin:8px 0 5px;font-weight:800">Location (optional)</label>
     <input id="profile-location" maxlength="60" placeholder="City or state" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:12px">
-    <label for="profile-photo-url" style="display:block;margin:8px 0 5px;font-weight:800">Profile picture URL (optional)</label>
+    <label for="profile-headline" style="display:block;margin:8px 0 5px;font-weight:800">Headline / what you do</label><input id="profile-headline" maxlength="80" placeholder="Creator, student, gamer, entrepreneur…" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:9px"><label for="profile-interests" style="display:block;margin:8px 0 5px;font-weight:800">Interests</label><input id="profile-interests" maxlength="120" placeholder="Music, football, comedy, tech…" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:9px"><label for="profile-website" style="display:block;margin:8px 0 5px;font-weight:800">Website / portfolio link</label><input id="profile-website" type="url" placeholder="https://…" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:9px"><label for="profile-social" style="display:block;margin:8px 0 5px;font-weight:800">Social profile link</label><input id="profile-social" type="url" placeholder="https://…" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:9px"><label for="profile-document" style="display:block;margin:8px 0 5px;font-weight:800">Featured work / public document link</label><input id="profile-document" type="url" placeholder="Link to work sample or portfolio document" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:12px"><div id="profile-completion" style="background:#263653;padding:12px;border-radius:13px;margin:10px 0;color:#d8ff58;font-weight:800">Profile completeness</div><label for="profile-photo-url" style="display:block;margin:8px 0 5px;font-weight:800">Profile picture URL (optional)</label>
     <input id="profile-photo-url" type="url" placeholder="Paste a public image link" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:12px">
     <label for="profile-avatar-choice" style="display:block;margin:8px 0 5px;font-weight:800">Choose a built-in avatar</label>
     <select id="profile-avatar-choice" style="width:100%;padding:12px;border-radius:10px;margin-bottom:12px">
@@ -624,7 +624,7 @@ async function loadMemberProfile(user) {
     document.getElementById("profile-bio").value = profile.bio || "";
     document.getElementById("profile-location").value = profile.location || "";
     document.getElementById("profile-avatar-choice").value = profile.avatar || "😀";
-    document.getElementById("profile-photo-url").value = profile.photoURL || "";
+    document.getElementById("profile-photo-url").value = profile.photoURL || "";["headline","interests","website","social","document"].forEach(k=>{const el=document.getElementById("profile-"+k);if(el)el.value=profile[k]||"";});updateProfileCompletion();
     document.getElementById("profile-bio-preview").textContent = profile.bio || "Add a short bio to introduce yourself.";
     const avatar = document.getElementById("account-avatar");
     const emoji = document.getElementById("account-avatar-emoji");
@@ -641,14 +641,14 @@ async function loadMemberProfile(user) {
   }
 }
 
-document.getElementById("profile-save")?.addEventListener("click", async () => {
+function updateProfileCompletion(){const ids=["profile-username","profile-bio","profile-location","profile-headline","profile-interests","profile-website","profile-social","profile-document","profile-photo-url"];const filled=ids.filter(id=>document.getElementById(id)?.value.trim()).length;const el=document.getElementById("profile-completion");if(el)el.textContent="✨ Profile completeness: "+Math.round(filled/ids.length*100)+"% · "+filled+" of "+ids.length+" fields";}ids=["profile-username","profile-bio","profile-location","profile-headline","profile-interests","profile-website","profile-social","profile-document","profile-photo-url"].forEach(id=>document.getElementById(id)?.addEventListener("input",updateProfileCompletion));document.getElementById("profile-save")?.addEventListener("click", async () => {
   const user = auth.currentUser;
   if (!user || user.isAnonymous) { sayAccount("Please sign in to save your profile."); return; }
   const username = document.getElementById("profile-username").value.trim().replace(/^@/, "").toLowerCase();
   const bio = document.getElementById("profile-bio").value.trim();
   const location = document.getElementById("profile-location").value.trim();
   const avatarChoice = document.getElementById("profile-avatar-choice").value;
-  const customPhotoURL = document.getElementById("profile-photo-url").value.trim();
+  const customPhotoURL = document.getElementById("profile-photo-url").value.trim();const headline=document.getElementById("profile-headline").value.trim(),interests=document.getElementById("profile-interests").value.trim(),website=document.getElementById("profile-website").value.trim(),social=document.getElementById("profile-social").value.trim(),documentLink=document.getElementById("profile-document").value.trim();for(const link of [website,social,documentLink])if(link&&!/^https:\/\//i.test(link)){sayAccount("Links must begin with https://");return;}
   if (customPhotoURL && !/^https:\/\//i.test(customPhotoURL)) { sayAccount("Please use a secure https image link."); return; }
   if (username && !/^[a-z0-9_]{3,20}$/.test(username)) {
     sayAccount("Username must be 3–20 characters using letters, numbers or underscores."); return;
@@ -656,13 +656,13 @@ document.getElementById("profile-save")?.addEventListener("click", async () => {
   try {
     sayAccount("Saving your profile…");
     const photoURL = customPhotoURL || user.photoURL || "";
-    const profile = { uid:user.uid, displayName:user.displayName || "VIBEBOX member", email:user.email || "", username, bio, location, avatar:avatarChoice, photoURL, updatedAt:Date.now() };
+    const profile = { uid:user.uid, displayName:user.displayName || "VIBEBOX member", email:user.email || "", username, bio, location, headline, interests, website, social, document:documentLink, avatar:avatarChoice, photoURL, updatedAt:Date.now() };
     await set(ref(db, "profiles/" + user.uid), profile);
-    await set(ref(db, "publicDirectory/" + user.uid), {uid:user.uid,displayName:profile.displayName,username:profile.username||"",location:profile.location||"",avatar:profile.avatar||"😀",photoURL:profile.photoURL||"",bio:profile.bio||"",updatedAt:Date.now()});
+    await set(ref(db, "publicDirectory/" + user.uid), {uid:user.uid,displayName:profile.displayName,username:profile.username||"",location:profile.location||"",avatar:profile.avatar||"😀",photoURL:profile.photoURL||"",bio:profile.bio||"",headline,interests,website,social,document:documentLink,updatedAt:Date.now()});
     const avatar = document.getElementById("account-avatar"), emoji = document.getElementById("account-avatar-emoji");
     if (photoURL) { avatar.src = photoURL; avatar.hidden = false; emoji.hidden = true; }
     else { avatar.hidden = true; emoji.hidden = false; emoji.textContent = avatarChoice; }
-    document.getElementById("profile-bio-preview").textContent = bio || "Add a short bio to introduce yourself.";
+    document.getElementById("profile-bio-preview").textContent = [headline,bio].filter(Boolean).join(" · ") || "Add a short bio to introduce yourself.";updateProfileCompletion();
     document.getElementById("account-user-handle").textContent = username ? "@" + username : "";
     sayAccount("Your VIBEBOX profile has been saved!");
   } catch (error) {
