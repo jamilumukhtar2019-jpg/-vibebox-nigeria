@@ -796,6 +796,7 @@ async function loadMemberProfile(user) {
     window.vbProfileImageData = ""; window.vbCoverImageData = "";
     const profilePicker = document.getElementById("vb-profile-file"); if (profilePicker) profilePicker.value = "";
     const coverPicker = document.getElementById("vb-cover-file"); if (coverPicker) coverPicker.value = "";
+    window.vbExistingCoverPhoto = profile.coverPhoto || "";
     const cover = document.getElementById("vb-profile-cover");
     const coverLabel = document.getElementById("vb-profile-cover-label");
     if (cover) {
