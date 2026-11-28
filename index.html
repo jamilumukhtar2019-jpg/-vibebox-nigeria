@@ -212,7 +212,7 @@ body{background:#fff;color:#18243b}
 </style>
 </head>
 <body>
-<header class="top"><nav class="nav"><div class="brand">VIBE<span>BOX</span> ✦</div><div class="navright"><span class="pill">Naija energy. Every day.</span><select class="lang" id="language" aria-label="Choose language"><option value="en">English</option><option value="ha">Hausa</option><option value="yo">Yorùbá</option><option value="ig">Igbo</option></select></div></nav>
+<header class="top"><nav class="nav"><div class="brand" aria-label="VIBEBOX"><svg class="vibe-logo-mark" viewBox="0 0 64 64" role="img" aria-label="V"><defs><linearGradient id="vibeLogoGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19d7ff"/><stop offset=".52" stop-color="#1684ff"/><stop offset="1" stop-color="#963cff"/></linearGradient></defs><path d="M10 13 27 48 39 48 56 13 43 13 33 35 23 13Z" fill="url(#vibeLogoGradient)"/><path d="M7 43C19 57 43 58 57 39" fill="none" stroke="#28d9ff" stroke-width="3.2" stroke-linecap="round"/></svg><span class="brand-word">VIBE<span>BOX</span></span></div><div class="navright"><span class="pill">Naija energy. Every day.</span><select class="lang" id="language" aria-label="Choose language"><option value="en">English</option><option value="ha">Hausa</option><option value="yo">Yorùbá</option><option value="ig">Igbo</option></select></div></nav>
 <div class="hero"><div class="pill" id="eyebrow">YOUR DAILY DOSE OF SOMETHING DIFFERENT</div><h1 id="headline">Bored? <em>Not on our watch.</em></h1><p id="intro">A little laugh. A brain twist. A question that gets everybody talking. Open VIBEBOX and catch a fresh vibe.</p><div class="hint">🇳🇬 Made with Nigerian flavour · Open to everybody</div></div></header>
 <main class="wrap">
 <nav class="page-nav" aria-label="VIBEBOX pages"><button class="active" data-page="home" onclick="showVibePage('home')">🏠 Homepage</button><button data-page="games" onclick="showVibePage('games')">🎮 Games</button><button data-page="entertainment" onclick="showVibePage('entertainment')">🎬 Entertainment</button><button data-page="live" onclick="showVibePage('live')">🔴 Live</button><button data-page="community" onclick="showVibePage('community')">💬 Community</button><button data-page="chat" onclick="showVibePage('chat')">✉️ Chat</button><button data-page="notifications" onclick="showVibePage('notifications')">🔔 Notifications <span id="notification-count" class="nav-notification-count" hidden>0</span></button><button data-page="profile" onclick="showVibePage('profile')">👤 Profile</button><button data-page="account" onclick="showVibePage(&quot;account&quot;)">🔐 Account</button><button data-page="settings" onclick="showVibePage('settings')">⚙️ Settings</button><button data-page="help" onclick="showVibePage('help')">🆘 Help & Reports</button></nav>
@@ -1246,5 +1246,87 @@ if(reset)reset.addEventListener('click',()=>{if(confirm('Reset locally saved gam
 #page-home .feed-filter{border-radius:30px;padding:9px 14px}
 #page-home .feed-filter.active{background:#d8ff58;color:#132039;font-weight:800}
 @media(max-width:600px){#page-home .composer-bottom{display:flex;flex-direction:column;gap:10px;align-items:stretch}#page-home .composer-bottom button{width:100%}}
-</style></body>
+</style>
+<!-- VIBEBOX ORIGINAL BLUE IDENTITY -->
+<style id="vibebox-blueprint-theme">
+:root{--ink:#07132d;--muted:#9eacc8;--lime:#20c9ff;--pink:#a855f7;--orange:#ffad58;--blue:#35b9ff;--purple:#9a6bff;--paper:#07132d;--white:#f7faff;--line:#26395d;--vb-panel:#101f40;--vb-panel2:#14284e}
+html{background:#07132d}
+body{background:radial-gradient(ellipse at 50% -15%,#183c79 0%,#0a1b3b 42%,#050d20 100%);color:#f4f8ff}
+.top{background:linear-gradient(125deg,#06112a 0%,#0b1c40 56%,#102d60 100%);padding:18px 4vw 42px;border-bottom:1px solid #174a86}
+.top:after{background:radial-gradient(circle,#1463b7 0%,#173d7a 42%,transparent 72%);opacity:.45}
+.nav{max-width:1200px}
+.brand{display:flex;align-items:center;gap:10px;font-size:25px;letter-spacing:-1px}
+.vibe-logo-mark{width:43px;height:43px;filter:drop-shadow(0 0 12px #149fff80);flex:0 0 auto}
+.brand-word{color:#f6f9ff!important;font-weight:950}
+.brand-word span{background:linear-gradient(90deg,#21d5ff,#8d69ff);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.hero{max-width:1200px;margin:34px auto 0}
+.hero h1{color:#fff}
+.hero h1 em{background:linear-gradient(90deg,#20d6ff,#8b75ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#c1d2ef}
+.hero .hint{background:#102b56;border:1px solid #24518a;color:#dcecff}
+.pill{color:#53d9ff}
+.lang{background:#10264a;border-color:#315487;color:#fff}
+.wrap{max-width:1200px}
+.page-nav{background:#07152fdd;backdrop-filter:blur(18px);border:1px solid #203d68;border-radius:18px;padding:10px;box-shadow:0 12px 35px #0004}
+.page-nav button{background:#102143;border-color:#29466f;color:#dceaff;border-radius:13px}
+.page-nav button.active{background:linear-gradient(110deg,#087ee9,#663de0);color:#fff;border-color:transparent;box-shadow:0 5px 18px #167bff50}
+.page-view{color:#f4f8ff}
+.social-welcome,.arcade,.coming-panel,.xp-panel,.home-mix-section{background:linear-gradient(135deg,#10264d,#0b1936 72%);border:1px solid #254775;box-shadow:0 16px 40px #0003}
+.social-welcome p,.arcade-head p,.coming-panel p,.xp-panel p{color:#c0d2ee}
+.social-shortcuts button,.live-feature-grid button{background:#173762;border-color:#35639c;color:#eff8ff}
+.vibe-explore,.vibe-stories,.social-composer,.social-post-card,.notification-item,.discover-card,.profile-showcase,.friend-suggestion{background:#0e1d3b!important;color:#f2f7ff!important;border:1px solid #29456f!important;box-shadow:0 12px 30px #0002}
+.vibe-explore p,.social-composer small,.social-post-card p,.notification-item p,.discover-card p,.profile-showcase p,.friend-suggestion small{color:#c0cfe7!important}
+.vibe-explore h2,.vibe-explore h3,.social-post-card strong,.social-post-card h3,.discover-card h3{color:#f7fbff!important}
+.vibe-stories{border-radius:22px}
+.vibe-story-card{background:linear-gradient(145deg,#163c70,#30245f)!important;border:1px solid #4265a1;color:#fff}
+.vibe-story-card:nth-child(3n+2){background:linear-gradient(145deg,#273b72,#492c70)!important}
+.vibe-story-card:nth-child(3n){background:linear-gradient(145deg,#104c67,#183d68)!important}
+.vibe-story-card p,.vibe-story-card small{color:#e1edff!important}
+.social-composer textarea,.social-composer input,.social-composer select,.story-create textarea,.post-comments input,.media-compose input,.media-compose textarea,.community-builder input,.community-builder textarea,.game-area input{background:#091832!important;color:#f5f8ff!important;border:1px solid #345783!important}
+.social-composer textarea::placeholder,.social-composer input::placeholder,.media-compose input::placeholder{color:#91a7c9}
+.social-composer .composer-title span,.feed-heading p,.small-note{color:#a9bbd8}
+.social-post-avatar{background:linear-gradient(135deg,#12c9ff,#7954ef);color:white}
+.post-actions button,.feed-filter{background:#18345f;color:#eaf4ff;border:1px solid #315582}
+.feed-filter.active,.notification-filter.active{background:linear-gradient(100deg,#078ce9,#7147e8)!important;color:#fff!important;border-color:transparent!important}
+.profile-hero-card{background:linear-gradient(125deg,#183d70,#28235d);border:1px solid #4169a2}
+.profile-avatar-stage{background:linear-gradient(135deg,#16c9ff,#7c55e9);color:white;border-color:#e5f5ff}
+.profile-tab{background:#142b51!important;color:#e9f4ff!important;border-color:#355783!important}
+.profile-tab.active{background:linear-gradient(100deg,#087fe8,#6947e8)!important;color:#fff!important}
+.profile-stat{background:#142b51;color:#fff;border:1px solid #34547e}
+.game-tile{box-shadow:0 10px 25px #0003}
+.game-tile button,.card button,.action,.sharebar button{background:linear-gradient(105deg,#087fe8,#6545e8);color:#fff}
+.game-area{background:#eaf4ffb8;color:#07132d}
+.media-compose{background:#0d1d3a;border-color:#31517f}
+.media-post{background:#102143;color:#f4f8ff;border:1px solid #2a4a78}
+.media-post p{color:#d1def3}
+.media-post a{background:linear-gradient(100deg,#0d8fe9,#7049e9);color:#fff}
+.discover-card{box-shadow:0 10px 28px #0003}
+.discover-actions a{background:linear-gradient(100deg,#078de9,#6946e9);color:white}
+.discover-actions button{background:#1a3764;color:white}
+.sharebar{background:#102143;color:#fff;border-color:#294a78}
+.sharebar p{color:#b8c9e5}
+.footer,.footer b{color:#9eb3d4}
+.notification-item .notif-icon{background:#193e70;color:#fff}
+#page-chat #chat-messages{background:#0b1b38!important;border:1px solid #2d4b78}
+.chat-bubble{background:#1b3966;color:#f3f8ff}
+.chat-bubble.mine{background:linear-gradient(100deg,#087fe8,#6545e8);color:white}
+.chat-friend-button{background:#18345e!important;color:#eff6ff!important}
+.chat-friend-button.active{background:linear-gradient(100deg,#087fe8,#6545e8)!important}
+#page-chat input,#page-chat textarea{background:#091832;color:#fff;border-color:#345783}
+#page-account input,#page-account select,#page-settings input,#page-settings select{max-width:100%}
+button{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover{filter:brightness(1.12)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #2bcfff;outline-offset:3px}
+@media(max-width:650px){
+ .top{padding:13px 4vw 28px}
+ .hero{margin-top:25px}
+ .hero h1{font-size:clamp(37px,10vw,56px)}
+ .page-nav{border-radius:15px;padding:8px;top:0}
+ .page-nav button{padding:10px 12px}
+ .brand{font-size:22px}
+ .vibe-logo-mark{width:38px;height:38px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</body>
 </html>
