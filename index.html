@@ -183,6 +183,29 @@ body{background:#fff;color:#18243b}
 .vibe-explore-card b{font-size:11px;margin-top:5px}
 .vibe-funny{background:#fff0e5;border-color:#ffe2cf}.vibe-music{background:#f1edff;border-color:#e6ddff}.vibe-play{background:#eaf7ff;border-color:#d9efff}.vibe-people{background:#f0f7e4;border-color:#e3efcf}
 @media(max-width:650px){.vibe-explore{padding:15px}.vibe-explore-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vibe-explore-card{padding:12px}.vibe-explore-card small{min-height:0}}
+
+/* VIBEBOX polished social feed */
+.social-post-card{position:relative;padding:18px 18px 15px;border-radius:22px;background:#fff;box-shadow:0 8px 24px #1725540a;margin:15px 0;overflow:hidden}
+.social-post-author{gap:11px;align-items:center;margin-bottom:12px}
+.social-post-avatar{width:46px;height:46px;flex:0 0 46px;border:2px solid #edf2e3;box-shadow:0 0 0 3px #f7faef;font-size:23px;overflow:hidden}
+.social-post-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.social-post-author-details{display:flex;flex-direction:column;gap:3px;min-width:0}
+.social-post-author-details strong{font-size:14px;color:#17243b}
+.social-post-meta{font-size:11px;color:#8490a3;overflow-wrap:anywhere}
+.social-post-card .post-text{font-size:15px;color:#29364d;margin:8px 0 13px;line-height:1.65}
+.post-kind{display:inline-flex;align-items:center;margin:0 0 8px;padding:5px 9px;border-radius:999px;background:#f0f7e4;color:#536d25;font-size:9px;font-weight:950;letter-spacing:1px}
+.post-photo-preview{width:100%;max-height:480px;object-fit:cover;border-radius:17px;margin:5px 0 10px;background:#f2f5f9}
+.post-native-video,.post-video-preview{width:100%;aspect-ratio:16/9;max-height:480px;border-radius:17px;margin:5px 0 10px;background:#101c35}
+.post-media{font-size:12px}
+.post-actions{display:flex;gap:7px;flex-wrap:wrap;border-top:1px solid #eef1f5;padding-top:12px;margin-top:12px}
+.post-actions button{flex:1 1 auto;min-width:74px;background:#f5f7fa;color:#46536a;padding:10px 9px;font-size:12px}
+.post-actions button:hover{background:#edf4df;color:#354b15}
+.post-comments{display:flex;gap:8px;align-items:center;margin-top:12px}
+.post-comments input{flex:1;min-width:0;padding:11px;border:1px solid #dce3ed;border-radius:12px}
+.post-comments button{border:0;border-radius:12px;background:#172846;color:#fff;padding:11px 14px;font-weight:800}
+.post-comments-list{padding:7px 10px;background:#f8fafc;border-radius:12px;margin-top:10px}
+.post-comments-list p{margin:6px 0;line-height:1.4}
+@media(max-width:420px){.social-post-card{padding:15px}.post-actions button{font-size:11px;padding:9px 7px}}
 </style>
 </head>
 <body>
@@ -720,8 +743,14 @@ function renderSocialFeed(posts) {
   visiblePosts.slice(0,40).forEach(post=>{
    const card=document.createElement("article");card.className="social-post-card";
    const authorRow=document.createElement("div");authorRow.className="social-post-author";
-   const avatar=document.createElement("div");avatar.className="social-post-avatar";avatar.textContent=post.avatar||"😀";
-   const author=document.createElement("div");const name=document.createElement("strong");name.textContent=post.author||"VIBEBOX member";const time=document.createElement("div");time.style.cssText="font-size:11px;color:#68728a";time.textContent=post.createdAt?new Date(post.createdAt).toLocaleString():"";author.append(name,time);authorRow.append(avatar,author);card.append(authorRow);
+   const member=(typeof directoryMembers!=="undefined"&&directoryMembers[post.uid])||{};
+   const avatar=document.createElement("div");avatar.className="social-post-avatar";
+   const photo=post.photoURL||member.photoURL||"";
+   if(photo&&/^https:\/\//i.test(photo)){const image=document.createElement("img");image.src=photo;image.alt="";image.loading="lazy";image.onerror=()=>{image.remove();avatar.textContent=post.avatar||member.avatar||"😀";};avatar.append(image);}else{avatar.textContent=post.avatar||member.avatar||"😀";}
+   const author=document.createElement("div");author.className="social-post-author-details";const name=document.createElement("strong");name.textContent=post.author||member.displayName||"VIBEBOX member";
+   const meta=document.createElement("div");meta.className="social-post-meta";meta.textContent=(member.username?"@"+member.username+" · ":"")+(post.createdAt?new Date(post.createdAt).toLocaleString():"");
+   author.append(name,meta);authorRow.append(avatar,author);card.append(authorRow);
+   if(post.mediaUrl){const kind=document.createElement("span");kind.className="post-kind";kind.textContent=post.mediaType==="photo"?"PHOTO":post.mediaType==="video"?"VIDEO":post.mediaType==="song"?"MUSIC":"LINK";card.append(kind);}
    if(post.message){const body=document.createElement("p");body.className="post-text";body.textContent=post.message;card.append(body);}
    if(post.mediaUrl){
     if(post.mediaType==="photo"){const img=document.createElement("img");img.className="post-photo-preview";img.src=post.mediaUrl;img.alt="Photo shared by "+(post.author||"a VIBEBOX member");img.loading="lazy";img.onerror=()=>{img.remove();};card.append(img);}
@@ -783,14 +812,14 @@ document.getElementById("home-publish-post")?.addEventListener("click",async()=>
  const message=document.getElementById("home-post-text").value.trim(),type=document.getElementById("home-post-type").value,url=document.getElementById("home-post-url").value.trim(),status=document.getElementById("home-post-status");
  if(!message&&!url){status.textContent="Write a message or add a public media link.";return;}
  let mediaUrl="";if(url){try{const parsed=new URL(url);if(parsed.protocol!=="https:")throw new Error();mediaUrl=parsed.href;}catch(e){status.textContent="Please enter a valid secure https link.";return;}}
- try{await push(postsRef,{author:auth.currentUser?.displayName||"VIBEBOX member",uid:auth.currentUser?.uid||"",avatar:document.getElementById("profile-avatar-choice")?.value||"😀",message,mediaType:type,mediaUrl,createdAt:Date.now()});document.getElementById("home-post-text").value="";document.getElementById("home-post-url").value="";status.textContent="Your post is now on the VIBEBOX feed!";}catch(e){console.error(e);status.textContent="Could not post. Please sign in and try again.";}
+ try{const memberProfile=(typeof directoryMembers!=="undefined"&&directoryMembers[auth.currentUser?.uid])||{};const profilePhoto=document.getElementById("profile-photo-url")?.value.trim()||auth.currentUser?.photoURL||memberProfile.photoURL||"";await push(postsRef,{author:auth.currentUser?.displayName||memberProfile.displayName||"VIBEBOX member",uid:auth.currentUser?.uid||"",avatar:document.getElementById("profile-avatar-choice")?.value||memberProfile.avatar||"😀",photoURL:/^https:\/\//i.test(profilePhoto)?profilePhoto:"",message,mediaType:type,mediaUrl,createdAt:Date.now()});document.getElementById("home-post-text").value="";document.getElementById("home-post-url").value="";status.textContent="Your post is now on the VIBEBOX feed!";}catch(e){console.error(e);status.textContent="Could not post. Please sign in and try again.";}
 });
 
 window.publishCommunityPost = async function () {
  const input=document.getElementById("community-post"),status=document.getElementById("community-message"),message=input?.value.trim();
  if(!message){if(status)status.textContent="Please write something first.";return;}
  const author=document.getElementById("community-name")?.value.trim()||auth.currentUser?.displayName||"VIBEBOX member";
- try{await push(postsRef,{author,message,createdAt:Date.now(),uid:auth.currentUser?.uid||"",avatar:document.getElementById("profile-avatar-choice")?.value||"😀"});input.value="";document.getElementById("community-count").textContent="0/500";if(status)status.textContent="Your post has been shared with VIBEBOX!";}
+ try{const memberProfile=(typeof directoryMembers!=="undefined"&&directoryMembers[auth.currentUser?.uid])||{};const profilePhoto=document.getElementById("profile-photo-url")?.value.trim()||auth.currentUser?.photoURL||memberProfile.photoURL||"";await push(postsRef,{author,message,createdAt:Date.now(),uid:auth.currentUser?.uid||"",avatar:document.getElementById("profile-avatar-choice")?.value||memberProfile.avatar||"😀",photoURL:/^https:\/\//i.test(profilePhoto)?profilePhoto:""});input.value="";document.getElementById("community-count").textContent="0/500";if(status)status.textContent="Your post has been shared with VIBEBOX!";}
  catch(error){console.error(error);if(status)status.textContent="Could not publish. Please try again.";}
 };
 </script>,
