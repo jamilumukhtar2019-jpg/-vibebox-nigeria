@@ -707,6 +707,12 @@ function renderAdminReports(snapshot){
   card.append(heading,reason,meta);box.append(card);
  });
 }
+onAuthStateChanged(auth,user=>{
+ const name=document.getElementById("vb-home-user-name");
+ if(name){const display=user?.displayName||user?.email?.split("@")[0]||"VIBEBOX member";name.textContent=display.split(/\\s+/)[0];}
+ const level=document.getElementById("vb-home-level");
+ if(level){let xp=0;try{xp=Number(JSON.parse(localStorage.getItem("vibebox-xp")||"{}").xp)||0;}catch(e){}level.textContent=xp>=500?5:xp>=250?4:xp>=120?3:xp>=50?2:1;}
+});
 onAuthStateChanged(auth,async user=>{
  const card=document.getElementById("admin-moderation-card"),status=document.getElementById("admin-access-status");
  if(stopAdminReports){stopAdminReports();stopAdminReports=null;}
