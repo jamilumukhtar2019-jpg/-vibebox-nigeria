@@ -43,7 +43,10 @@
 <section class="social-feed-section"><div class="feed-heading"><div><h2>VIBEBOX Feed</h2><p>Fresh posts and conversations from members</p></div><span class="feed-live">● COMMUNITY</span></div><div id="home-social-feed" aria-live="polite"><p>Loading community posts…</p></div></section>
 <section class="daily"><div><div class="pill" style="color:#46551f">✦ THE DAILY SURPRISE</div><h2 id="daily-title">Your next “wait… what?” moment.</h2><p id="daily-sub">Five quick stops. Pick one and let the good vibes begin.</p></div><div class="date" id="today"></div><div class="daily-extra"><div id="streak-display" class="streak">🔥 1-day vibe streak</div><button class="daily-go" id="daily-go" onclick="openDailySurprise()">Try today’s surprise</button><button class="daily-share" onclick="shareDailyWhatsApp()">Share today’s surprise on WhatsApp</button></div></section>
 <div class="sectionhead"><div><h2 id="section-title">Daily fun and challenges</h2><p id="section-sub">Games and quick activities are available in their own section too.</p></div><button class="daily-go" onclick="showVibePage('games')">Open Games 🎮</button></div>
-<section class="grid" id="experiences"><div class="page-view" id="page-profile">
+<section class="grid" id="experiences">
+</section>
+</div>
+<div class="page-view" id="page-profile">
 <section id="vibebox-account" style="margin:28px 0;padding:22px;border-radius:24px;background:#101c35;color:#fff">
   <div class="pill">YOUR MEMBER PROFILE</div>
   <h2 style="margin:8px 0">Your VIBEBOX identity</h2>
@@ -55,10 +58,6 @@
     <div class="profile-hero-card">
       <div class="profile-avatar-stage"><img id="account-avatar" alt="Member profile avatar" width="116" height="116" hidden><span id="account-avatar-emoji">😀</span></div>
       <div class="profile-hero-details"><strong id="account-display-name"></strong><div id="account-user-email" style="color:#c7cee0;font-size:13px"></div><div id="account-user-handle" style="color:#d8ff58;font-size:13px"></div><p id="profile-bio-preview" style="color:#d8deeb;margin:8px 0 0"></p></div>
-    </div>
-    <h3 style="margin:20px 0 8px">Edit your member profile</h3>
-      <img id="account-avatar" alt="Profile picture" width="76" height="76" style="border-radius:50%;object-fit:cover;background:#263653;border:3px solid #d8ff58">
-      <div><strong id="account-display-name"></strong><div id="account-user-email" style="color:#c7cee0;font-size:13px"></div><div id="account-user-handle" style="color:#d8ff58;font-size:13px"></div></div>
     </div>
     <h3 style="margin:20px 0 8px">Edit your member profile</h3>
     <label for="profile-username" style="display:block;margin:10px 0 5px;font-weight:800">Username</label>
@@ -347,15 +346,10 @@ function showAccount(user) {
   signedIn.hidden = !permanentUser;
   const profileLoginNote = document.getElementById("account-profile-login-note");
   if (profileLoginNote) profileLoginNote.hidden = !!permanentUser;
-  const profileLoginNote = document.getElementById("account-profile-login-note");
-  if (profileLoginNote) profileLoginNote.hidden = !!permanentUser;
   if (permanentUser) {
     document.getElementById("account-display-name").textContent = user.displayName || "VIBEBOX member";
     document.getElementById("account-user-email").textContent = user.email || "";
     loadMemberProfile(user);
-    const avatar = document.getElementById("account-avatar");
-    if (user.photoURL) { avatar.src = user.photoURL; avatar.hidden = false; }
-    else { avatar.removeAttribute("src"); avatar.hidden = true; }
   }
 }
 
@@ -371,13 +365,11 @@ async function loadMemberProfile(user) {
     document.getElementById("profile-photo-url").value = profile.photoURL || "";
     document.getElementById("profile-bio-preview").textContent = profile.bio || "Add a short bio to introduce yourself.";
     const avatar = document.getElementById("account-avatar");
+    const emoji = document.getElementById("account-avatar-emoji");
     if (profile.photoURL || user.photoURL) {
-      avatar.src = profile.photoURL || user.photoURL;
-      avatar.hidden = false;
+      avatar.src = profile.photoURL || user.photoURL; avatar.hidden = false; emoji.hidden = true;
     } else {
-      avatar.hidden = true;
-      avatar.removeAttribute("src");
-      document.getElementById("account-display-name").textContent = (profile.avatar || "😀") + " " + (user.displayName || "VIBEBOX member");
+      avatar.hidden = true; avatar.removeAttribute("src"); emoji.hidden = false; emoji.textContent = profile.avatar || "😀";
     }
     document.getElementById("account-user-handle").textContent = profile.username ? "@" + profile.username : "Choose your username";
   } catch (error) {
