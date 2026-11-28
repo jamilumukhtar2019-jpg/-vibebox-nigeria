@@ -1581,10 +1581,10 @@ body{margin:0}
 </style>
 <nav class="vb-bottom-nav" aria-label="Main navigation">
  <button type="button" class="vb-tab active" data-vb-tab="home" onclick="showVibePage('home')"><span>⌂</span><small>Home</small></button>
- <button type="button" class="vb-tab" data-vb-tab="community" onclick="showVibePage('community')"><span>◎</span><small>Discover</small></button>
+ <button type="button" class="vb-tab" data-vb-tab="entertainment" onclick="showVibePage('entertainment')"><span>◎</span><small>Explore</small></button>
  <button type="button" class="vb-create-tab" aria-label="Open camera and create" onclick="openVibeCreateMenu()"><span>＋</span><small>Create</small></button>
  <button type="button" class="vb-tab" data-vb-tab="chat" onclick="showVibePage('chat')"><span>✉</span><small>Inbox</small></button>
- <button type="button" class="vb-tab" data-vb-tab="profile" onclick="showVibePage('profile')"><span>◉</span><small>Profile</small></button>
+ <button type="button" class="vb-tab" data-vb-tab="profile" onclick="showVibePage('entertainment')"><span>▶</span><small>Reel</small></button>
  <button type="button" class="vb-tab vb-more-tab" aria-label="More pages" onclick="openVibeMoreMenu()"><span>☰</span><small>More</small></button>
 </nav>
 <div id="vb-camera-studio" class="vb-camera-studio" hidden>
@@ -1624,7 +1624,7 @@ body{margin:0}
 <div class="vb-camera-bottom"><span id="vb-camera-status">Camera ready when permission is granted</span><button id="vb-camera-save" type="button" onclick="vbSaveCapturedMedia()" disabled>Save to device</button></div>
  <p class="vb-camera-note">Direct publishing and exporting a final mixed music video need cloud media storage and video processing, which are not enabled yet.</p>
 </div>
-<div id="vb-more-sheet" class="vb-action-sheet" hidden><button class="vb-sheet-backdrop" onclick="closeVibeSheets()" aria-label="Close"></button><section><div class="vb-sheet-handle"></div><h3>Explore VIBEBOX</h3><div class="vb-more-grid"><button onclick="closeVibeSheets();showVibePage('games')">🎮 Games</button><button onclick="closeVibeSheets();showVibePage('entertainment')">🌍 Explore</button><button onclick="closeVibeSheets();showVibePage('notifications')">🔔 Notifications</button><button onclick="closeVibeSheets();showVibePage('account')">🔐 Account</button><button onclick="closeVibeSheets();showVibePage('settings')">⚙️ Settings</button><button onclick="closeVibeSheets();showVibePage('help')">🆘 Help</button></div></section></div>
+<div id="vb-more-sheet" class="vb-action-sheet" hidden><button class="vb-sheet-backdrop" onclick="closeVibeSheets()" aria-label="Close"></button><section><div class="vb-sheet-handle"></div><h3>Explore VIBEBOX</h3><div class="vb-more-grid"><button onclick="closeVibeSheets();showVibePage('community')">👥 Community</button><button onclick="closeVibeSheets();showVibePage('profile')">👤 Profile</button><button onclick="closeVibeSheets();showVibePage('games')">🎮 Games</button><button onclick="closeVibeSheets();showVibePage('notifications')">🔔 Notifications</button><button onclick="closeVibeSheets();showVibePage('account')">🔐 Account</button><button onclick="closeVibeSheets();showVibePage('settings')">⚙️ Settings</button><button onclick="closeVibeSheets();showVibePage('help')">🆘 Help & Reports</button></div></section></div>
 <script>
 let vbCameraStream=null,vbCameraRecorder=null,vbCameraChunks=[],vbCameraMode="photo",vbCameraFacing="environment",vbCameraMediaUrl="",vbCameraMediaBlob=null,vbCameraMediaName="vibebox-capture",vbCameraMusicFile=null,vbCameraTimerHandle=null,vbCameraStartedAt=0;
 function closeVibeSheets(){document.querySelectorAll(".vb-action-sheet").forEach(x=>x.hidden=true);}
