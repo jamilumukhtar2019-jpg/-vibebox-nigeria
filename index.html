@@ -770,7 +770,7 @@ async function loadMemberProfile(user) {
   try {
     const snap = await get(ref(db, "profiles/" + user.uid));
     const profile = snap.exists() ? snap.val() : {};
-    const setValue = (id, value) => { const el = document.getElementById(id); if (el) el.value = value; };
+    const setValue = (id, value) => { const el = document.getElementById(id); if (el) el.value = value ?? ""; };
     setValue("profile-username", profile.username || "");
     setValue("profile-bio", profile.bio || "");
     setValue("profile-location", profile.location || "");
@@ -779,7 +779,7 @@ async function loadMemberProfile(user) {
     ["headline","interests","website","social","document"].forEach(k => setValue("profile-" + k, profile[k] || ""));
     if (typeof updateProfileCompletion === "function") updateProfileCompletion();
     const bioPreview = document.getElementById("profile-bio-preview");
-    if (bioPreview) bioPreview.textContent = profile.bio || "Add a short bio to introduce yourself.";
+    if (bioPreview) bioPreview.textContent = [profile.headline, profile.bio].filter(Boolean).join(" · ") || "Add a short bio to introduce yourself.";
     const avatar = document.getElementById("account-avatar");
     const emoji = document.getElementById("account-avatar-emoji");
     if (avatar && emoji && (profile.photoURL || user.photoURL)) {
@@ -789,13 +789,6 @@ async function loadMemberProfile(user) {
     }
     const handle = document.getElementById("account-user-handle");
     if (handle) handle.textContent = profile.username ? "@" + profile.username : "Choose your username";
-    const cover = document.getElementById("vb-profile-cover"), coverLabel = document.getElementById("vb-profile-cover-label");
-    if (cover) { cover.style.backgroundImage = coverPhoto ? "linear-gradient(90deg,rgba(5,20,40,.18),rgba(5,20,40,.18)),url('" + coverPhoto + "')" : ""; cover.style.backgroundSize = "cover"; cover.style.backgroundPosition = "center"; }
-    if (coverLabel) coverLabel.hidden = !!coverPhoto;
-    window.vbExistingCoverPhoto = coverPhoto;
-    window.vbProfileImageData = ""; window.vbCoverImageData = "";
-    const profilePicker = document.getElementById("vb-profile-file"); if (profilePicker) profilePicker.value = "";
-    const coverPicker = document.getElementById("vb-cover-file"); if (coverPicker) coverPicker.value = "";
     window.vbExistingCoverPhoto = profile.coverPhoto || "";
     const cover = document.getElementById("vb-profile-cover");
     const coverLabel = document.getElementById("vb-profile-cover-label");
@@ -804,10 +797,13 @@ async function loadMemberProfile(user) {
       cover.style.backgroundSize = "cover"; cover.style.backgroundPosition = "center";
     }
     if (coverLabel) coverLabel.hidden = !!profile.coverPhoto;
-    if(!user.isAnonymous)set(ref(db,"publicDirectory/"+user.uid),{uid:user.uid,displayName:user.displayName||"VIBEBOX member",username:profile.username||"",location:profile.location||"",avatar:profile.avatar||"😀",photoURL:profile.photoURL||"",bio:profile.bio||"",updatedAt:Date.now()}).catch(e=>console.warn(e));
+    window.vbProfileImageData = ""; window.vbCoverImageData = "";
+    const profilePicker = document.getElementById("vb-profile-file"); if (profilePicker) profilePicker.value = "";
+    const coverPicker = document.getElementById("vb-cover-file"); if (coverPicker) coverPicker.value = "";
+    if (!user.isAnonymous) set(ref(db,"publicDirectory/"+user.uid),{uid:user.uid,displayName:user.displayName||"VIBEBOX member",username:profile.username||"",location:profile.location||"",avatar:profile.avatar||"😀",photoURL:profile.photoURL||"",coverPhoto:profile.coverPhoto||"",bio:profile.bio||"",headline:profile.headline||"",updatedAt:Date.now()}).catch(e=>console.warn("Public profile sync failed",e));
   } catch (error) {
     console.error("Profile load error:", error);
-    sayAccount("Profile could not load. Please check Firebase Database rules.");
+    sayAccount("Profile could not load: " + (error.code || error.message) + ". Please retry.");
   }
 }
 
@@ -3167,13 +3163,20 @@ const storyFile=document.getElementById("vibe-story-image");
 storyFile?.addEventListener("change",async()=>{const preview=document.getElementById("vibe-story-image-preview"),status=document.getElementById("vibe-story-status");preview.replaceChildren();window.vbMomentImageData="";const f=storyFile.files?.[0];if(!f)return;try{status.textContent="Preparing image…";window.vbMomentImageData=await compressImage(f,850,.62);const im=document.createElement("img");im.src=window.vbMomentImageData;im.alt="Moment image preview";preview.append(im);status.textContent="Image ready to share."; }catch(e){status.textContent=e.message||"Could not prepare image.";storyFile.value="";}});
 const profileFile=document.getElementById("vb-profile-file");
 profileFile?.addEventListener("change",async()=>{const preview=document.getElementById("vb-profile-file-preview");preview.replaceChildren();window.vbProfileImageData="";const f=profileFile.files?.[0];if(!f)return;try{window.vbProfileImageData=await compressImage(f,700,.65);const im=document.createElement("img");im.src=window.vbProfileImageData;im.alt="Profile picture preview";preview.append(im);const url=document.getElementById("profile-photo-url");if(url)url.value="";}catch(e){alert(e.message||"Could not prepare profile picture");profileFile.value="";}});
-const publish=document.getElementById("vibe-story-publish");
-publish?.addEventListener("click",async(e)=>{e.stopImmediatePropagation();e.preventDefault();const input=document.getElementById("vibe-story-text"),status=document.getElementById("vibe-story-status"),message=input.value.trim(),user=window.firebaseAuth?.currentUser||null,image=window.vbMomentImageData||"";if(!message&&!image){status.textContent="Write a moment or select a picture.";return;}status.textContent="Sharing moment…";try{const authObj=window.vibeboxAuthRef||user;if(!user){status.textContent="Please wait for sign-in.";return;}const appSdk=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),authSdk=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),dbSdk=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js");const cfg={apiKey:"AIzaSyBsX-Ly_SLRySOjx8ERanWmoB_pWE2Fcps",authDomain:"vibebox-nigeria.firebaseapp.com",databaseURL:"https://vibebox-nigeria-default-rtdb.europe-west1.firebasedatabase.app",projectId:"vibebox-nigeria",storageBucket:"vibebox-nigeria.firebasestorage.app",messagingSenderId:"585386703481",appId:"1:585386703481:web:5cd42334320c4ace7672a8"};const app=appSdk.getApps().length?appSdk.getApp():appSdk.initializeApp(cfg);const activeUser=authSdk.getAuth(app).currentUser;if(!activeUser){status.textContent="Please sign in to share.";return;}const db=dbSdk.getDatabase(app);await dbSdk.push(dbSdk.ref(db,"community/posts"),{postType:"story",author:activeUser.displayName||"VIBEBOX member",uid:activeUser.uid,message,image,createdAt:Date.now(),expiresAt:Date.now()+86400000});input.value="";window.vbMomentImageData="";storyFile.value="";document.getElementById("vibe-story-image-preview").replaceChildren();status.textContent="Moment shared! It will expire after 24 hours."; }catch(err){console.error(err);status.textContent="Sharing failed. Your database may reject image data due its free storage limits."; }},{capture:true});
+
 })();
 </script>
-
-
-
+<script id="vb-profile-edit-button-fix">
+document.addEventListener("click",function(e){
+ const button=e.target.closest("#profile-settings-toggle");
+ if(!button)return;
+ const panel=document.getElementById("profile-settings-panel");
+ if(!panel)return;
+ panel.hidden=!panel.hidden;
+ button.setAttribute("aria-expanded",String(!panel.hidden));
+ if(!panel.hidden)panel.scrollIntoView({behavior:"smooth",block:"start"});
+});
+</script>
 
 <script>
 (function(){function restorePage(){try{const p=sessionStorage.getItem('vb-last-page');if(p&&document.getElementById('page-'+p)&&typeof window.showVibePage==='function')window.showVibePage(p);}catch(e){}}document.addEventListener('DOMContentLoaded',restorePage);window.addEventListener('pageshow',restorePage);setTimeout(restorePage,900);})();
