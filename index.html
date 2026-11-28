@@ -435,15 +435,28 @@ const factBank=[
 "Lake Chad borders Nigeria and several neighbouring countries.",
 "Benin City is the capital of Edo State."
 ];
-const bankIndex=dayNumber()%brainBank.length;
-let brainPuzzle={a:brainBank[bankIndex].a,hint:brainBank[bankIndex].hint};
-const brainBox=document.getElementById("brain-options");
-if(brainBox){brainBox.replaceChildren();brainBank[bankIndex].choices.forEach(value=>{const button=document.createElement("button");button.type="button";button.className="choice";button.dataset.answer=value;button.textContent=value;brainBox.appendChild(button);});}
-document.querySelector("#experiences .card.pink p").textContent=brainBank[bankIndex].q;
-document.querySelector("#experiences .card.orange p").textContent=jokeBank[bankIndex].q;
-document.querySelector("#experiences .card.blue p").textContent=debateBank[bankIndex].q;
-document.querySelectorAll("#poll .choice").forEach((button,i)=>{if(debateBank[bankIndex].o[i])button.textContent=debateBank[bankIndex].o[i];});
-document.querySelector("#experiences .card.green p").textContent=factBank[bankIndex];let completed=new Set();const XP_KEY="vibebox-xp";let xpData={xp:0,done:[]};try{xpData=JSON.parse(localStorage.getItem(XP_KEY)||'{"xp":0,"done":[]}')}catch(e){};completed=new Set(xpData.done||[]);
+let homeExperienceIndex=dayNumber()%brainBank.length;
+let brainPuzzle={a:brainBank[homeExperienceIndex].a,hint:brainBank[homeExperienceIndex].hint};
+function showHomeExperience(index){
+ homeExperienceIndex=((index%brainBank.length)+brainBank.length)%brainBank.length;
+ const puzzle=brainBank[homeExperienceIndex],debate=debateBank[homeExperienceIndex];
+ brainPuzzle={a:puzzle.a,hint:puzzle.hint};
+ const brainBox=document.getElementById("brain-options");
+ if(brainBox){brainBox.replaceChildren();puzzle.choices.forEach(value=>{const button=document.createElement("button");button.type="button";button.className="choice";button.dataset.answer=value;button.textContent=value;brainBox.appendChild(button);});}
+ document.querySelector("#experiences .card.pink p").textContent=puzzle.q;
+ document.querySelector("#experiences .card.orange p").textContent=jokeBank[homeExperienceIndex].q;
+ document.querySelector("#experiences .card.blue p").textContent=debate.q;
+ document.querySelectorAll("#poll .choice").forEach((button,i)=>{if(debate.o[i])button.textContent=debate.o[i];});
+ document.querySelector("#experiences .card.green p").textContent=factBank[homeExperienceIndex];
+ document.getElementById("answer-feedback").textContent="";
+ document.getElementById("joke-feedback").textContent="";
+ document.getElementById("poll-feedback").textContent="";
+ document.querySelectorAll("#poll .choice").forEach(button=>button.classList.remove("selected"));
+ const title=document.querySelector("#experiences .card.pink h3");
+ if(title)title.textContent="Quick, use your head! · "+(homeExperienceIndex+1)+"/"+brainBank.length;
+}
+showHomeExperience(homeExperienceIndex);
+setInterval(()=>showHomeExperience(homeExperienceIndex+1),25000);let completed=new Set();const XP_KEY="vibebox-xp";let xpData={xp:0,done:[]};try{xpData=JSON.parse(localStorage.getItem(XP_KEY)||'{"xp":0,"done":[]}')}catch(e){};completed=new Set(xpData.done||[]);
 function getLevel(x){if(x>=500)return{n:5,name:"Vibe Legend",min:500,next:750};if(x>=250)return{n:4,name:"Vibe Master",min:250,next:500};if(x>=120)return{n:3,name:"Vibe Champion",min:120,next:250};if(x>=50)return{n:2,name:"Vibe Explorer",min:50,next:120};return{n:1,name:"Vibe Starter",min:0,next:50}}
 function refreshXP(){const l=getLevel(xpData.xp||0);document.getElementById("xp-level").textContent=l.name+" · Level "+l.n;document.getElementById("xp-total").textContent=(xpData.xp||0)+" XP";document.getElementById("xp-next").textContent=(l.next-(xpData.xp||0))+" XP to next level";document.getElementById("xp-fill").style.width=Math.min(100,((xpData.xp-l.min)/(l.next-l.min))*100)+"%";}
 function done(n){if(!completed.has(n)){completed.add(n);xpData.xp=(xpData.xp||0)+20;xpData.done=[...completed];try{localStorage.setItem(XP_KEY,JSON.stringify(xpData))}catch(e){};const before=getLevel(xpData.xp-20),after=getLevel(xpData.xp);if(after.n>before.n){const el=document.getElementById("level-toast");el.textContent="🎉 LEVEL UP! "+after.name+"!";el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2500);}refreshXP();document.getElementById('progress-fill').style.width=(completed.size*20)+'%';document.getElementById('progress-label').textContent=completed.size+' of 5 experiences explored';}document.getElementById('progress-fill').style.width=(completed.size*20)+'%';document.getElementById('progress-label').textContent=completed.size+' of 5 experiences explored';}
@@ -451,7 +464,7 @@ refreshXP();
 function checkAnswer(value){const f=document.getElementById("answer-feedback");if(String(value).trim().toLowerCase()===String(brainPuzzle.a).trim().toLowerCase()){f.textContent="Correct! 🎉 "+brainPuzzle.hint;done(1)}else f.textContent="Not quite. "+brainPuzzle.hint+" Try again!"}
 document.getElementById("brain-options").addEventListener("click",e=>{const b=e.target.closest("button[data-answer]");if(b)checkAnswer(b.dataset.answer);});
 function submitGist(){const v=document.getElementById("gist-input").value.trim();const f=document.getElementById("gist-feedback");if(!v){f.textContent="Type your own gist ending first!";return;}f.textContent="😂 Your gist: "+v+" — gist submitted!";done(2)}
-function revealJoke(){document.getElementById('joke-feedback').textContent=jokeBank[bankIndex].a;done(2)}
+function revealJoke(){document.getElementById('joke-feedback').textContent=jokeBank[homeExperienceIndex].a;done(2)}
 function vote(btn,val){document.querySelectorAll("#poll .choice").forEach(x=>x.classList.remove("selected"));btn.classList.add('selected');document.getElementById('poll-feedback').textContent='Your vote: '+val+'. Debate officially open!';done(3)}
 function checkStates(){const known=new Set(['abia','adamawa','akwa ibom','anambra','bauchi','bayelsa','benue','borno','cross river','delta','ebonyi','edo','ekiti','enugu','gombe','imo','jigawa','kaduna','kano','katsina','kebbi','kogi','kwara','lagos','nasarawa','niger','ogun','ondo','osun','oyo','plateau','rivers','sokoto','taraba','yobe','zamfara','fct','federal capital territory']);const a=[...new Set(document.getElementById('states').value.toLowerCase().split(',').map(x=>x.trim()).filter(x=>known.has(x)))];const f=document.getElementById('states-feedback');if(a.length>=5){f.textContent='You got '+a.length+' valid places. Naija geography champion! 🇳🇬';done(4)}else f.textContent='You have '+a.length+' valid one(s). Add '+(5-a.length)+' more!'}
 function showFact(){document.getElementById('fact-feedback').textContent=factBank[(bankIndex+1)%factBank.length];done(5)}
