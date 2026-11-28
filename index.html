@@ -442,6 +442,7 @@ if(brainBox){brainBox.replaceChildren();brainBank[bankIndex].choices.forEach(val
 document.querySelector("#experiences .card.pink p").textContent=brainBank[bankIndex].q;
 document.querySelector("#experiences .card.orange p").textContent=jokeBank[bankIndex].q;
 document.querySelector("#experiences .card.blue p").textContent=debateBank[bankIndex].q;
+document.querySelectorAll("#poll .choice").forEach((button,i)=>{if(debateBank[bankIndex].o[i])button.textContent=debateBank[bankIndex].o[i];});
 document.querySelector("#experiences .card.green p").textContent=factBank[bankIndex];let completed=new Set();const XP_KEY="vibebox-xp";let xpData={xp:0,done:[]};try{xpData=JSON.parse(localStorage.getItem(XP_KEY)||'{"xp":0,"done":[]}')}catch(e){};completed=new Set(xpData.done||[]);
 function getLevel(x){if(x>=500)return{n:5,name:"Vibe Legend",min:500,next:750};if(x>=250)return{n:4,name:"Vibe Master",min:250,next:500};if(x>=120)return{n:3,name:"Vibe Champion",min:120,next:250};if(x>=50)return{n:2,name:"Vibe Explorer",min:50,next:120};return{n:1,name:"Vibe Starter",min:0,next:50}}
 function refreshXP(){const l=getLevel(xpData.xp||0);document.getElementById("xp-level").textContent=l.name+" · Level "+l.n;document.getElementById("xp-total").textContent=(xpData.xp||0)+" XP";document.getElementById("xp-next").textContent=(l.next-(xpData.xp||0))+" XP to next level";document.getElementById("xp-fill").style.width=Math.min(100,((xpData.xp-l.min)/(l.next-l.min))*100)+"%";}
