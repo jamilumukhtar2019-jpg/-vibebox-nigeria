@@ -18,6 +18,9 @@
 .media-compose{background:#263653;border:1px solid #52607b;border-radius:18px;padding:18px;margin:18px 0}.media-compose h3{margin:0 0 10px}.media-compose p{margin:6px 0 12px}.media-compose label{display:block;font-size:13px;font-weight:800;margin:12px 0 6px}.media-compose input,.media-compose textarea{display:block;width:100%;padding:12px;border:1px solid #71809a;border-radius:11px;background:#fff;color:#101c35;font:inherit}.media-compose textarea{resize:vertical}.media-compose .action{margin-top:12px}.media-note{font-size:12px;color:#d0d9eb!important}.media-feed-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:28px}.media-feed-head h3{margin:0}.media-refresh{border:1px solid #71809a;background:#263653;color:#fff;border-radius:10px;padding:9px 12px;font-weight:800}.media-post{background:#fff;color:#101c35;border-radius:16px;padding:16px;margin:12px 0}.media-post p{color:#344054;white-space:pre-wrap;overflow-wrap:anywhere}.media-post a{display:inline-block;color:#101c35;background:#d8ff58;text-decoration:none;font-weight:900;padding:10px 13px;border-radius:10px}
 @media(max-width:650px){.media-feed-head{align-items:flex-start;flex-direction:column}.media-refresh{width:100%}}
 
+
+.discover-filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.discover-filters button{cursor:pointer}.discover-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0 26px}.discover-card{background:#fff;color:#101c35;border-radius:18px;padding:17px;border:1px solid #dce3ef;box-shadow:0 8px 22px #17255410}.discover-card .discover-emoji{font-size:30px}.discover-card h3{margin:8px 0 6px;color:#101c35}.discover-card p{color:#46536a;font-size:13px;min-height:40px}.discover-actions{display:flex;gap:7px;flex-wrap:wrap}.discover-actions a,.discover-actions button{border:0;border-radius:10px;padding:9px 11px;font-weight:850;text-decoration:none;font-size:12px;cursor:pointer}.discover-actions a{background:#d8ff58;color:#101c35}.discover-actions button{background:#e8edf5;color:#101c35}
+@media(max-width:650px){.discover-grid{grid-template-columns:1fr 1fr}.discover-card{padding:13px}.discover-actions a,.discover-actions button{padding:8px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -113,8 +116,17 @@
 </div>
 <div class="page-view" id="page-entertainment">
 <section class="coming-panel">
- <div class="pill">🎬 VIBEBOX ENTERTAINMENT</div><h2>Watch, share and join the challenge</h2>
- <p>Share a public video link or start a music challenge. Keep posts friendly and respect creators' rights.</p>
+ <div class="pill">🎬 VIBEBOX ENTERTAINMENT & DISCOVER</div><h2>Find your next favourite Naija vibe.</h2>
+ <p>Explore Nigerian comedy, funny moments, music, sports, culture, useful everyday tips and more. Choose a topic to discover public videos and posts from creators.</p>
+ <div class="media-compose" style="background:#101c35;border-color:#52607b">
+  <h3>🔎 Discover something to watch</h3>
+  <input id="discover-search" type="search" placeholder="Search comedy, skits, music, football…" aria-label="Search entertainment topics">
+  <div class="discover-filters" id="discover-filters"><button type="button" class="action" data-filter="all">All vibes</button><button type="button" class="media-refresh" data-filter="comedy">😂 Comedy</button><button type="button" class="media-refresh" data-filter="funny">🤣 Funny</button><button type="button" class="media-refresh" data-filter="music">🎵 Music</button><button type="button" class="media-refresh" data-filter="culture">🇳🇬 Naija culture</button><button type="button" class="media-refresh" data-filter="tips">💡 Tips & remedies</button><button type="button" class="media-refresh" data-filter="sports">⚽ Sports</button></div>
+  <p class="media-note">These open public search results on YouTube or TikTok so you can choose what to watch. VIBEBOX does not own or automatically download creators' content.</p>
+ </div>
+ <div class="media-feed-head"><h3>🔥 Popular Nigerian content</h3><span class="media-note">Explore · Watch · Share</span></div>
+ <div id="discover-grid" class="discover-grid" aria-live="polite"></div>
+ <div class="media-compose"><h3>🌍 Share any public content</h3><p>Found a funny video, useful post, song or other content anywhere online? Paste its public link below to share it with VIBEBOX members or outside the app.</p></div>
  <div class="media-compose">
   <h3>📹 Share a video</h3>
   <label for="media-video-url">Public video link (YouTube, TikTok or other public URL)</label>
@@ -193,6 +205,33 @@ function toast(s){const t=document.getElementById('toast');t.textContent=s;t.cla
 document.getElementById('language').addEventListener('change',e=>{const t=translations[e.target.value];document.documentElement.lang=e.target.value;['eyebrow','headline','intro'].forEach(id=>document.getElementById(id).textContent=t[id]);document.getElementById('daily-title').textContent=t.daily;document.getElementById('daily-sub').textContent=t.sub;document.getElementById('section-title').textContent=t.section;document.getElementById('section-sub').textContent=t.sectionSub;document.getElementById('share-title').textContent=t.share;document.getElementById('share-text').textContent=t.shareText;document.getElementById('share-button').textContent=t.shareBtn;document.querySelectorAll('.card h3').forEach((el,i)=>el.textContent=t.cards[i])});
 document.getElementById('today').textContent=new Intl.DateTimeFormat('en-NG',{weekday:'short',day:'numeric',month:'short'}).format(new Date());document.getElementById('year').textContent='© '+new Date().getFullYear();
 
+
+
+// VIBEBOX public-content discovery catalogue. External links show current creator results.
+const discoverItems=[
+{cat:"comedy",emoji:"🎭",title:"Nigerian comedy skits",desc:"Fresh Naija skits, comedians and short comedy scenes.",q:"Nigerian comedy skits latest"},
+{cat:"comedy",emoji:"😂",title:"Stand-up comedy Naija",desc:"Stand-up performances, comedy shows and funny sets.",q:"Nigerian stand up comedy full show"},
+{cat:"comedy",emoji:"🎬",title:" Nollywood funny scenes",desc:"Funny moments and memorable scenes from Nigerian films.",q:"funny Nigerian Nollywood movie scenes"},
+{cat:"funny",emoji:"🤣",title:"Funny Nigerian moments",desc:"Relatable reactions, street interviews and everyday humour.",q:"funny Nigerian moments street interviews"},
+{cat:"funny",emoji:"😹",title:"Pranks & reactions",desc:"Light-hearted pranks and entertaining reactions.",q:"Nigerian funny pranks reactions"},
+{cat:"funny",emoji:"🐾",title:"Funny animals & clips",desc:"Cute, surprising and hilarious animal videos.",q:"funny animal videos compilation"},
+{cat:"music",emoji:"🎵",title:"Naija music & new sounds",desc:"Discover Afrobeats, gospel, highlife and new Nigerian sounds.",q:"new Nigerian music Afrobeats"},
+{cat:"music",emoji:"💃",title:"Dance challenges",desc:"Dance trends and songs to try with your friends.",q:"Nigeria dance challenge trending"},
+{cat:"music",emoji:"🎤",title:"Gospel & inspirational music",desc:"Uplifting Nigerian gospel music and performances.",q:"Nigerian gospel music live performance"},
+{cat:"culture",emoji:"🇳🇬",title:"Naija culture & lifestyle",desc:"Food, fashion, language, traditions and everyday Nigerian life.",q:"Nigeria culture lifestyle interesting videos"},
+{cat:"culture",emoji:"🍲",title:"Nigerian food & cooking",desc:"Local recipes, cooking ideas and food discoveries.",q:"Nigerian food recipes cooking"},
+{cat:"culture",emoji:"🗣️",title:"Hausa, Yoruba & Igbo content",desc:"Language, comedy and stories from across Nigeria.",q:"Hausa Yoruba Igbo funny comedy videos"},
+{cat:"tips",emoji:"🌿",title:"Everyday home tips",desc:"Practical cleaning, home care and simple everyday ideas.",q:"useful Nigerian home tips"},
+{cat:"tips",emoji:"🥗",title:"Food, wellness & healthy habits",desc:"General nutrition and wellness education. Check medical claims with qualified professionals.",q:"Nigeria nutrition healthy living education"},
+{cat:"tips",emoji:"🧰",title:"DIY & simple remedies",desc:"Traditional home-care ideas and DIY tips. Not a substitute for medical treatment.",q:"Nigeria traditional home care tips safety"},
+{cat:"sports",emoji:"⚽",title:"Nigerian football",desc:"Match highlights, football conversations and local talent.",q:"Nigeria football highlights latest"},
+{cat:"sports",emoji:"🏆",title:"Sports highlights",desc:"Exciting moments and highlights from popular sports.",q:"sports highlights Nigeria"}
+];
+let discoverFilter="all";
+function renderDiscover(){const grid=document.getElementById("discover-grid");if(!grid)return;const term=(document.getElementById("discover-search")?.value||"").trim().toLowerCase();grid.replaceChildren();const list=discoverItems.filter(x=>(discoverFilter==="all"||x.cat===discoverFilter)&&(!term||(x.title+" "+x.desc+" "+x.q).toLowerCase().includes(term)));if(!list.length){const p=document.createElement("p");p.className="media-note";p.textContent="No matching topics. Try another search.";grid.append(p);return;}list.forEach(item=>{const card=document.createElement("article");card.className="discover-card";const emoji=document.createElement("div");emoji.className="discover-emoji";emoji.textContent=item.emoji;const title=document.createElement("h3");title.textContent=item.title;const desc=document.createElement("p");desc.textContent=item.desc;const actions=document.createElement("div");actions.className="discover-actions";const yt=document.createElement("a");yt.href="https://www.youtube.com/results?search_query="+encodeURIComponent(item.q);yt.target="_blank";yt.rel="noopener noreferrer";yt.textContent="▶ Watch on YouTube";const tt=document.createElement("a");tt.href="https://www.tiktok.com/search?q="+encodeURIComponent(item.q);tt.target="_blank";tt.rel="noopener noreferrer";tt.textContent="TikTok";const share=document.createElement("button");share.type="button";share.textContent="Share topic";share.addEventListener("click",()=>{const url=yt.href;if(navigator.share)navigator.share({title:item.title,text:item.desc,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(item.title+" — "+url).then(()=>toast("Topic link copied!")).catch(()=>toast("Open YouTube to share this topic."));else toast("Open YouTube to share this topic.");});actions.append(yt,tt,share);card.append(emoji,title,desc,actions);grid.append(card);});}
+document.getElementById("discover-search")?.addEventListener("input",renderDiscover);
+document.getElementById("discover-filters")?.addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;discoverFilter=b.dataset.filter;document.querySelectorAll("#discover-filters button").forEach(x=>x.classList.toggle("action",x===b));renderDiscover();});
+renderDiscover();
 
 // Full activity localization: descriptions, buttons, choices, placeholders and feedback.
 const activityTranslations={
