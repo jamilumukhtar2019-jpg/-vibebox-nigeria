@@ -266,7 +266,7 @@ body{background:#fff;color:#18243b}
 <style>.profile-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.profile-settings-button{border:0;background:#d8ff58;color:#101c35;border-radius:13px;padding:12px 15px;font-weight:900;cursor:pointer}.profile-stat{background:#f1f5fa;border-radius:14px;padding:12px 16px}.profile-stat strong{display:block;font-size:22px}.profile-stat small{color:#68728a}.profile-tab{background:#f1f4f8;color:#101c35;border:1px solid #e2e7ee;border-radius:12px;padding:10px 13px;font-weight:800;white-space:nowrap}.profile-tab.active{background:#101c35;color:#d8ff58}.profile-showcase{border:1px solid #e7eaf1}@media(max-width:600px){.profile-topline{align-items:flex-start}}</style><div class="page-view" id="page-profile" data-page="profile">
 <section id="vibebox-account" class="vb-facebook-profile" style="margin:28px 0;padding:0;border-radius:24px;background:transparent;color:#fff;overflow:hidden"><div class="vb-profile-cover"><span>Cover photo</span><button type="button" onclick="document.getElementById('profile-settings-toggle')?.click()">📷 Edit cover</button></div>
   <div class="pill" style="margin:14px 18px 0">YOUR MEMBER PROFILE</div>
-  <div class="profile-topline" style="padding:0 18px"><h2 style="margin:8px 0">Your profile</h2><button type="button" id="profile-settings-toggle" class="profile-settings-button">✏️ Edit profile</button></div>
+  <div class="profile-topline" style="padding:0 18px"><h2 id="vb-profile-title" style="margin:8px 0">Your profile</h2><button type="button" id="profile-settings-toggle" class="profile-settings-button">✏️ Edit profile</button></div>
   <p style="color:#c7cee0;margin:0 18px 12px">Your activity, posts and personal details in one place.</p>
   <div id="account-profile-login-note" class="profile-login-note">Your profile is loading. If you are signed out, open the Account page to sign in or create an account.</div>
 
@@ -749,6 +749,7 @@ function showAccount(user) {
   const profileLoginNote = document.getElementById("account-profile-login-note");
   if (profileLoginNote) profileLoginNote.hidden = !!permanentUser;
   if (permanentUser) {
+    const profileTitle=document.getElementById("vb-profile-title");if(profileTitle)profileTitle.textContent=user.displayName||"Your profile";
     const displayName = document.getElementById("account-display-name");
     const email = document.getElementById("account-user-email");
     if (displayName) displayName.textContent = user.displayName || "VIBEBOX member";
@@ -859,7 +860,7 @@ window.vibeboxLogin = async function() {
  const email=document.getElementById("account-email")?.value.trim(),password=document.getElementById("account-password")?.value;
  const tell=msg=>document.querySelectorAll('[id="account-message"]').forEach(el=>el.textContent=msg);
  if(!email||!password){tell("Enter your email and password.");return;}
- try{tell("Signing in…");await signInWithEmailAndPassword(auth,email,password);tell("Welcome back!");showAccount(auth.currentUser);}
+ try{tell("Signing in…");await signInWithEmailAndPassword(auth,email,password);tell("Welcome back!");showAccount(auth.currentUser);showVibePage("home");}
  catch(e){const msg=e.code==="auth/invalid-credential"?"Email or password is incorrect.":"Sign-in failed: "+(e.code||e.message);tell(msg);console.error(e);}
 };
 
@@ -1108,7 +1109,7 @@ window.vibeboxCreateAccount = async function(event) {
     const {authSdk,auth}=await window.vibeboxAccountServices();
     const result=await authSdk.createUserWithEmailAndPassword(auth,email,password);
     try{await authSdk.updateProfile(result.user,{displayName:name});}catch(e){console.warn(e);}
-    say("Account created successfully. Welcome to VIBEBOX, "+name+"!");
+    say("Account created successfully. Welcome to VIBEBOX, "+name+"!");showAccount(result.user);showVibePage("home");
   } catch(e) {say("Account creation failed: "+(e.code||e.message));console.error(e);}
   finally {if(button)button.disabled=false;}
   return false;
