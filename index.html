@@ -66,8 +66,8 @@
       <option value="😀">😀 Smiling</option><option value="😎">😎 Cool</option><option value="🤩">🤩 Star</option><option value="🥳">🥳 Party</option><option value="🦁">🦁 Lion</option><option value="🐼">🐼 Panda</option><option value="🐯">🐯 Tiger</option><option value="🦋">🦋 Butterfly</option><option value="⚽">⚽ Football</option><option value="🎧">🎧 Music</option>
     </select>
     <label for="profile-photo-file" style="display:block;margin:8px 0 5px;font-weight:800">Or upload your own picture</label>
-    <input id="profile-photo-file" type="file" accept="image/*" style="width:100%;padding:10px;background:#263653;border-radius:10px;margin-bottom:12px">
-    <button id="profile-save" type="button" class="action">Save profile</button>
+    <p class="small-note">Photo uploads are temporarily unavailable on the free setup. Choose one of the built-in avatars instead.</p>
+<button id="profile-save" type="button" class="action">Save profile</button>
     <button id="account-logout" type="button" class="action" style="margin:10px 0 0;background:#52607b">Sign out</button>
   </div>
   <p id="account-message" role="status" aria-live="polite" style="margin:12px 0 0;color:#d8ff58"></p>
@@ -234,7 +234,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
-const storage = getStorage(app);
 const postsRef = ref(db, "community/posts");
 const accountMessage = document.getElementById("account-message");
 const sayAccount = (message) => { if (accountMessage) accountMessage.textContent = message; };
@@ -288,22 +287,12 @@ document.getElementById("profile-save")?.addEventListener("click", async () => {
   const bio = document.getElementById("profile-bio").value.trim();
   const location = document.getElementById("profile-location").value.trim();
   const avatarChoice = document.getElementById("profile-avatar-choice").value;
-  const file = document.getElementById("profile-photo-file").files[0];
   if (username && !/^[a-z0-9_]{3,20}$/.test(username)) {
     sayAccount("Username must be 3–20 characters using letters, numbers or underscores."); return;
   }
-  if (file && (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024)) {
-    sayAccount("Choose an image under 5 MB."); return;
-  }
   try {
     sayAccount("Saving your profile…");
-    let photoURL = user.photoURL || "";
-    if (file) {
-      const imageRef = storageRef(storage, "profilePhotos/" + user.uid + "/" + Date.now() + ".jpg");
-      await uploadBytes(imageRef, file);
-      photoURL = await getDownloadURL(imageRef);
-      await updateProfile(user, { photoURL });
-    }
+    const photoURL = user.photoURL || "";
     const profile = { uid:user.uid, displayName:user.displayName || "VIBEBOX member", email:user.email || "", username, bio, location, avatar:avatarChoice, photoURL, updatedAt:Date.now() };
     await set(ref(db, "profiles/" + user.uid), profile);
     const avatar = document.getElementById("account-avatar");
@@ -316,7 +305,7 @@ document.getElementById("profile-save")?.addEventListener("click", async () => {
     sayAccount("Your VIBEBOX profile has been saved!");
   } catch (error) {
     console.error("Profile save error:", error);
-    sayAccount("Could not save profile: " + (error.code || error.message) + ". Firebase Database or Storage may need setup.");
+    sayAccount("Could not save profile: " + (error.code || error.message) + ". Please check your Firebase Database rules.");
   }
 });
 
