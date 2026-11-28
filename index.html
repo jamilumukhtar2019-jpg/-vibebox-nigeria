@@ -23,13 +23,15 @@
 @media(max-width:650px){.discover-grid{grid-template-columns:1fr 1fr}.discover-card{padding:13px}.discover-actions a,.discover-actions button{padding:8px;font-size:11px}}
 
 .home-mix-section{margin:26px 0;padding:20px;background:#101c35;border-radius:22px;color:#fff}.home-mix-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.home-mix-card{padding:16px;border-radius:16px;color:#101c35;background:#d8ff58;min-height:175px}.home-mix-card:nth-child(2){background:#ffad58}.home-mix-card:nth-child(3){background:#83d8ff}.home-mix-card:nth-child(4){background:#ff8fc4}.home-mix-card span{font-size:27px}.home-mix-card h3{margin:8px 0 5px}.home-mix-card p{font-size:13px;min-height:38px}.home-mix-card button{border:0;border-radius:10px;background:#101c35;color:#fff;font-weight:850;padding:9px 12px;cursor:pointer}.social-composer .composer-bottom small{line-height:1.5}@media(max-width:760px){.home-mix-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.home-mix-card{padding:12px}}
+
+.nav-notification-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:#ff6b6b;color:#fff;font-size:10px;font-weight:950;margin-left:3px}.notification-item{padding:14px;border-radius:14px;background:#fff;color:#101c35;margin:10px 0;border:1px solid #e3e8f0}.notification-item small{display:block;color:#64748b;margin-top:5px}.post-photo-preview{display:block;max-width:100%;max-height:360px;object-fit:contain;border-radius:14px;margin:10px 0;background:#e9edf4}.post-video-preview{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin:10px 0;background:#101c35}
 </style>
 </head>
 <body>
 <header class="top"><nav class="nav"><div class="brand">VIBE<span>BOX</span> ✦</div><div class="navright"><span class="pill">Naija energy. Every day.</span><select class="lang" id="language" aria-label="Choose language"><option value="en">English</option><option value="ha">Hausa</option><option value="yo">Yorùbá</option><option value="ig">Igbo</option></select></div></nav>
 <div class="hero"><div class="pill" id="eyebrow">YOUR DAILY DOSE OF SOMETHING DIFFERENT</div><h1 id="headline">Bored? <em>Not on our watch.</em></h1><p id="intro">A little laugh. A brain twist. A question that gets everybody talking. Open VIBEBOX and catch a fresh vibe.</p><div class="hint">🇳🇬 Made with Nigerian flavour · Open to everybody</div></div></header>
 <main class="wrap">
-<nav class="page-nav" aria-label="VIBEBOX pages"><button class="active" data-page="home" onclick="showVibePage('home')">🏠 Homepage</button><button data-page="games" onclick="showVibePage('games')">🎮 Games</button><button data-page="entertainment" onclick="showVibePage('entertainment')">🎬 Entertainment</button><button data-page="live" onclick="showVibePage('live')">🔴 Live</button><button data-page="community" onclick="showVibePage('community')">💬 Community</button><button data-page="profile" onclick="showVibePage('profile')">👤 Profile</button><button data-page="settings" onclick="showVibePage('settings')">⚙️ Settings</button></nav>
+<nav class="page-nav" aria-label="VIBEBOX pages"><button class="active" data-page="home" onclick="showVibePage('home')">🏠 Homepage</button><button data-page="games" onclick="showVibePage('games')">🎮 Games</button><button data-page="entertainment" onclick="showVibePage('entertainment')">🎬 Entertainment</button><button data-page="live" onclick="showVibePage('live')">🔴 Live</button><button data-page="community" onclick="showVibePage('community')">💬 Community</button><button data-page="notifications" onclick="showVibePage('notifications')">🔔 Notifications <span id="notification-count" class="nav-notification-count" hidden>0</span></button><button data-page="profile" onclick="showVibePage('profile')">👤 Profile</button><button data-page="settings" onclick="showVibePage('settings')">⚙️ Settings</button></nav>
 <div class="page-view active" id="page-home" data-page="home">
 <section class="social-welcome">
  <div><div class="pill">✦ VIBEBOX SOCIAL</div><h2>Your people. Your posts. Your vibe.</h2><p>Share moments, discover creators, join conversations and celebrate the community.</p></div>
@@ -62,6 +64,7 @@
 <article class="card green"><div class="emoji">🌍</div><div class="tag">05 · Unexpected discovery</div><h3>A little fact for your pocket</h3><p>Abuja became Nigeria’s capital in 1991, replacing Lagos. The Federal Capital Territory was created in 1976.</p><button onclick="showFact()">Give me another detail</button><div class="interaction"><p style="font-weight:800;margin:14px 0 8px">Know an unexpected fact too? Share it with the VIBEBOX community.</p><input id="fact-input" type="text" maxlength="240" placeholder="Type a surprising fact you know…" aria-label="Share your own unexpected fact"><button onclick="submitFact()">Submit your fact</button><div class="feedback" id="fact-submit-feedback" aria-live="polite"></div><div id="saved-facts" class="feedback" aria-live="polite" style="margin-top:10px"></div></div><div class="feedback" id="fact-feedback" aria-live="polite"></div></article>
 </section>
 </div>
+<div class="page-view" id="page-notifications"><section class="coming-panel"><div class="pill">🔔 VIBEBOX NOTIFICATIONS</div><h2>Your activity updates</h2><p>See when members like or comment on your posts. New activity appears here while you are signed in.</p><div id="notifications-list" aria-live="polite"><p class="media-note">Sign in to see your notifications.</p></div></section></div>
 <div class="page-view" id="page-profile">
 <section id="vibebox-account" style="margin:28px 0;padding:22px;border-radius:24px;background:#101c35;color:#fff">
   <div class="pill">YOUR MEMBER PROFILE</div>
@@ -540,9 +543,12 @@ function renderSocialFeed(posts) {
    const avatar=document.createElement("div");avatar.className="social-post-avatar";avatar.textContent=post.avatar||"😀";
    const author=document.createElement("div");const name=document.createElement("strong");name.textContent=post.author||"VIBEBOX member";const time=document.createElement("div");time.style.cssText="font-size:11px;color:#68728a";time.textContent=post.createdAt?new Date(post.createdAt).toLocaleString():"";author.append(name,time);authorRow.append(avatar,author);card.append(authorRow);
    if(post.message){const body=document.createElement("p");body.className="post-text";body.textContent=post.message;card.append(body);}
-   if(post.mediaUrl){const link=document.createElement("a");link.className="post-media";link.href=post.mediaUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent=post.mediaType==="photo"?"🖼️ Open photo":post.mediaType==="video"?"🎬 Watch video":post.mediaType==="song"?"🎵 Listen to song":"↗ Open media";card.append(link);}
-   const actions=document.createElement("div");actions.className="post-actions";
-   const likes=post.likes?Object.keys(post.likes).length:0;
+   if(post.mediaUrl){
+    if(post.mediaType==="photo"){const img=document.createElement("img");img.className="post-photo-preview";img.src=post.mediaUrl;img.alt="Photo shared by "+(post.author||"a VIBEBOX member");img.loading="lazy";img.onerror=()=>{img.remove();};card.append(img);}
+    else if(post.mediaType==="video"){let videoId="";try{const u=new URL(post.mediaUrl);if(u.hostname==="youtu.be")videoId=u.pathname.slice(1);else if(["youtube.com","www.youtube.com","m.youtube.com"].includes(u.hostname)){videoId=u.searchParams.get("v")||((u.pathname.match(/\/embed\/([^/]+)/)||[])[1]||"");}}catch(e){}if(videoId&&/^[A-Za-z0-9_-]{6,20}$/.test(videoId)){const frame=document.createElement("iframe");frame.className="post-video-preview";frame.src="https://www.youtube-nocookie.com/embed/"+videoId;frame.title="Video shared by "+(post.author||"a VIBEBOX member");frame.loading="lazy";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;card.append(frame);}}
+    const link=document.createElement("a");link.className="post-media";link.href=post.mediaUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent=post.mediaType==="photo"?"🖼️ Open photo":post.mediaType==="video"?"🎬 Watch video":post.mediaType==="song"?"🎵 Listen to song":"↗ Open media";card.append(link);
+   }
+   const actions=document.createElement("div");actions.className="post-actions";const likes=post.likes?Object.keys(post.likes).length:0;
    const like=document.createElement("button");like.textContent="💚 Like ("+likes+")";like.onclick=()=>togglePostLike(post.id,!!(post.likes&&post.likes[auth.currentUser?.uid]));actions.append(like);
    const comment=document.createElement("button");comment.textContent="💬 Comment ("+(post.comments?Object.keys(post.comments).length:0)+")";comment.onclick=()=>{const wrap=card.querySelector(".post-comments");if(wrap){wrap.hidden=!wrap.hidden;return;}const panel=document.createElement("div");panel.className="post-comments";const input=document.createElement("input");input.maxLength=240;input.placeholder="Write a comment…";const send=document.createElement("button");send.textContent="Send";send.onclick=()=>addPostComment(post.id,input.value);panel.append(input,send);card.append(panel);};actions.append(comment);
    const repost=document.createElement("button");repost.textContent="🔁 Repost";repost.onclick=()=>repostCommunityPost(post);actions.append(repost);
@@ -551,6 +557,14 @@ function renderSocialFeed(posts) {
    feed.append(card);
   });
  });
+}
+function renderNotifications(posts){
+ const list=document.getElementById("notifications-list"),badge=document.getElementById("notification-count");if(!list||!auth.currentUser)return;
+ const uid=auth.currentUser.uid,items=[];
+ posts.forEach(post=>{if(post.uid!==uid)return;Object.entries(post.likes||{}).forEach(([who])=>{if(who!==uid)items.push({kind:"like",name:"A member",message:"liked your post",time:post.createdAt||0});});Object.values(post.comments||{}).forEach(c=>{if(c.uid!==uid)items.push({kind:"comment",name:c.author||"A member",message:"commented: "+(c.text||""),time:c.createdAt||post.createdAt||0});});});
+ items.sort((a,b)=>b.time-a.time);const count=items.length;badge.textContent=count>99?"99+":String(count);badge.hidden=!count;list.replaceChildren();
+ if(!count){const p=document.createElement("p");p.className="media-note";p.textContent="You're all caught up. Likes and comments on your posts will appear here.";list.append(p);return;}
+ items.slice(0,50).forEach(item=>{const card=document.createElement("article");card.className="notification-item";card.textContent=(item.kind==="like"?"💚 ":"💬 ")+item.name+" "+item.message;const time=document.createElement("small");time.textContent=item.time?new Date(item.time).toLocaleString():"";card.append(time);list.append(card);});
 }
 async function togglePostLike(postId,alreadyLiked){const uid=auth.currentUser?.uid;if(!uid)return;const path=ref(db,"community/posts/"+postId+"/likes/"+uid);try{if(alreadyLiked)await remove(path);else await set(path,true);}catch(e){sayAccount("Could not update like. Please try again.");}}
 async function addPostComment(postId,value){const textValue=(value||"").trim();if(!textValue)return;try{await push(ref(db,"community/posts/"+postId+"/comments"),{text:textValue,author:auth.currentUser?.displayName||"VIBEBOX member",uid:auth.currentUser?.uid||"",createdAt:Date.now()});}catch(e){sayAccount("Could not add comment. Please try again.");}}
@@ -573,7 +587,7 @@ document.getElementById("community-create-button")?.addEventListener("click",asy
 function startCommunityFeedListener() {
  onValue(postsRef,(snapshot)=>{
   const posts=[];snapshot.forEach(child=>posts.push({id:child.key,...child.val()}));
-  posts.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));renderSocialFeed(posts.filter(p=>p.postType!=="community"));renderMemberCommunities(posts);
+  posts.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));renderSocialFeed(posts.filter(p=>p.postType!=="community"));renderMemberCommunities(posts);renderNotifications(posts);
  },error=>{console.error("VIBEBOX feed error:",error);sayAccount("Community feed could not load. Please refresh.");});
 }
 document.getElementById("home-publish-post")?.addEventListener("click",async()=>{
