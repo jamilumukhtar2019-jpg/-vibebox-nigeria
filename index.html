@@ -678,26 +678,26 @@ function updateProfileCompletion(){const ids=["profile-username","profile-bio","
   }
 });
 
-document.getElementById("account-register")?.addEventListener("click", async () => {
-  const name = document.getElementById("account-name").value.trim();
-  const email = document.getElementById("account-email").value.trim();
-  const password = document.getElementById("account-password").value;
-  if (!name || !email || password.length < 6) {
-    sayAccount("Enter a display name, valid email and password of at least 6 characters.");
-    return;
-  }
+document.addEventListener("click", async (event) => {
+  const button = event.target?.closest?.("#account-register");
+  if (!button) return;
+  event.preventDefault(); event.stopImmediatePropagation();
+  const name = document.getElementById("account-name")?.value.trim();
+  const email = document.getElementById("account-email")?.value.trim();
+  const password = document.getElementById("account-password")?.value || "";
+  if (!name || !email || password.length < 6) { sayAccount("Enter your display name, email and a password of at least 6 characters."); return; }
+  button.disabled = true; sayAccount("Creating your account…");
   try {
-    sayAccount("Creating your account…");
     const result = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(result.user, { displayName: name });
-    showAccount(auth.currentUser);
-    sayAccount("Welcome to VIBEBOX, " + name + "!");
+    await set(ref(db, "profiles/" + result.user.uid), {uid:result.user.uid,displayName:name,email:result.user.email||email,avatar:"😀",updatedAt:Date.now()});
+    sayAccount("Account created successfully. Welcome to VIBEBOX, " + name + "!");
+    showAccount(auth.currentUser); showVibePage("profile");
   } catch (error) {
-    sayAccount(error.code === "auth/email-already-in-use" ? "That email already has an account. Please sign in." :
-      error.code === "auth/weak-password" ? "Choose a stronger password with at least 6 characters." :
-      error.code === "auth/invalid-email" ? "Please check your email address." : "Could not create account: " + error.message);
-  }
-});
+    const messages = {"auth/email-already-in-use":"This email already has an account. Please sign in.","auth/weak-password":"Please choose a password of at least 6 characters.","auth/invalid-email":"Please enter a valid email address.","auth/operation-not-allowed":"Email/password registration is disabled in Firebase Authentication."};
+    sayAccount(messages[error.code] || ("Account creation failed: " + (error.code || error.message))); console.error("VIBEBOX registration error", error);
+  } finally { button.disabled = false; }
+}, true);
 
 window.vibeboxLogin = async function() {
  const email=document.getElementById("account-email")?.value.trim(),password=document.getElementById("account-password")?.value;
