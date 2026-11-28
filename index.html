@@ -607,17 +607,16 @@ const accountMessage = document.getElementById("account-message");
 const sayAccount = (message) => { document.querySelectorAll("[id=\"account-message\"]").forEach(el => { el.textContent = message; }); };
 
 function showAccount(user) {
-  const signedOut = document.getElementById("account-signed-out");
-  const signedIn = document.getElementById("account-signed-in");
-  if (!signedOut || !signedIn) return;
   const permanentUser = user && !user.isAnonymous;
-  signedOut.hidden = !!permanentUser;
-  signedIn.hidden = !permanentUser;
+  document.querySelectorAll('[id="account-signed-out"]').forEach(el => el.hidden = !!permanentUser);
+  document.querySelectorAll('[id="account-signed-in"]').forEach(el => el.hidden = !permanentUser);
   const profileLoginNote = document.getElementById("account-profile-login-note");
   if (profileLoginNote) profileLoginNote.hidden = !!permanentUser;
   if (permanentUser) {
-    document.getElementById("account-display-name").textContent = user.displayName || "VIBEBOX member";
-    document.getElementById("account-user-email").textContent = user.email || "";
+    const displayName = document.getElementById("account-display-name");
+    const email = document.getElementById("account-user-email");
+    if (displayName) displayName.textContent = user.displayName || "VIBEBOX member";
+    if (email) email.textContent = user.email || "";
     loadMemberProfile(user);
     startFriendFeatures(user);
   }
