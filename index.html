@@ -91,7 +91,7 @@
  <p>Members can start interest-based spaces for schools, towns, hobbies, creators and fan groups.</p>
  <label for="community-create-name">Community name</label><input id="community-create-name" maxlength="50" placeholder="e.g. Kebbi Creators Hub">
  <label for="community-create-about">What is this community about?</label><textarea id="community-create-about" maxlength="220" rows="2" placeholder="Describe the people and conversations this space is for…"></textarea>
- <button type="button" class="action" id="community-create-button">Create community</button><p id="community-create-status" class="media-note" role="status">Sign in to create a community.</p>
+ <button type="button" class="action" id="community-create-button">Create community</button><p id="community-create-status" class="media-note" role="status">Community creation unlocks at Level 3 (Vibe Champion) after earning 120 XP. Sign in is also required.</p>
  <h3>🌱 Communities started by members</h3><div id="member-community-list"><p class="media-note">No member communities yet.</p></div>
 </section>
 <section id="community-lounge" class="community-panel" style="margin:28px 0;padding:22px;border-radius:24px;background:#fff;box-shadow:0 12px 35px #17255412">
@@ -517,6 +517,8 @@ function renderMemberCommunities(posts){
 document.getElementById("community-create-button")?.addEventListener("click",async()=>{
  const name=document.getElementById("community-create-name").value.trim(),about=document.getElementById("community-create-about").value.trim(),status=document.getElementById("community-create-status");
  if(!auth.currentUser||auth.currentUser.isAnonymous){status.textContent="Please sign in from Settings before creating a community.";return;}
+ let memberXP=0;try{memberXP=Number(JSON.parse(localStorage.getItem("vibebox-xp")||"{}").xp)||0;}catch(e){}
+ if(memberXP<120){const remaining=120-memberXP;status.textContent="Community creation unlocks at Level 3 (Vibe Champion). You need "+remaining+" more XP.";return;}
  if(name.length<3||about.length<8){status.textContent="Enter a community name and a short description.";return;}
  try{await push(postsRef,{postType:"community",communityName:name,message:about,author:auth.currentUser.displayName||"VIBEBOX member",uid:auth.currentUser.uid,createdAt:Date.now()});document.getElementById("community-create-name").value="";document.getElementById("community-create-about").value="";status.textContent="Your community has been created and listed below!";}
  catch(e){status.textContent="Could not create community. Please try again.";}
