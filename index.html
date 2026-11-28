@@ -166,6 +166,23 @@ body{background:#fff;color:#18243b}
  .social-welcome{box-shadow:0 7px 22px #25324a0a}
 }
 
+
+/* VIBEBOX home discovery strip */
+.vibe-explore{margin:18px 0 22px;padding:19px;background:#fff;border:1px solid #e7eaf1;border-radius:22px;box-shadow:0 7px 22px #14213a08}
+.vibe-explore-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.vibe-kicker{font-size:10px;font-weight:950;letter-spacing:1.25px;color:#6a7d39}
+.vibe-explore-heading h2{font-size:22px;letter-spacing:-.7px;margin:4px 0}
+.vibe-explore-heading p{font-size:13px;color:#68758b;margin:0}
+.vibe-explore-mark{width:40px;height:40px;border-radius:14px;background:#eff8d9;color:#4e6725;display:grid;place-items:center;font-size:23px}
+.vibe-explore-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.vibe-explore-card{min-width:0;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:5px;border:1px solid transparent;border-radius:17px;padding:14px;cursor:pointer;color:#17243b;transition:transform .18s,box-shadow .18s}
+.vibe-explore-card:hover{transform:translateY(-2px);box-shadow:0 8px 18px #17255412}
+.vibe-explore-card>span{font-size:25px;margin-bottom:3px}
+.vibe-explore-card strong{font-size:14px}
+.vibe-explore-card small{font-size:11px;color:#5f6b80;line-height:1.35;min-height:29px}
+.vibe-explore-card b{font-size:11px;margin-top:5px}
+.vibe-funny{background:#fff0e5;border-color:#ffe2cf}.vibe-music{background:#f1edff;border-color:#e6ddff}.vibe-play{background:#eaf7ff;border-color:#d9efff}.vibe-people{background:#f0f7e4;border-color:#e3efcf}
+@media(max-width:650px){.vibe-explore{padding:15px}.vibe-explore-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vibe-explore-card{padding:12px}.vibe-explore-card small{min-height:0}}
 </style>
 </head>
 <body>
@@ -178,6 +195,15 @@ body{background:#fff;color:#18243b}
  <div><div class="pill">✦ VIBEBOX SOCIAL</div><h2>Your people. Your posts. Your vibe.</h2><p>Share moments, discover creators, join conversations and celebrate the community.</p></div>
  <div class="social-shortcuts"><button type="button" onclick="showVibePage('entertainment')">🎬 Explore media</button><button type="button" onclick="showVibePage('live')">🔴 Live rooms</button><button type="button" onclick="showVibePage('community')">👥 Communities</button></div>
 </section>
+<section class="vibe-explore" aria-label="Explore VIBEBOX">
+  <div class="vibe-explore-heading"><div><span class="vibe-kicker">FIND YOUR NEXT FAVOURITE</span><h2>Pick your vibe</h2><p>Jump straight into something you enjoy.</p></div><span class="vibe-explore-mark">✦</span></div>
+  <div class="vibe-explore-grid">
+   <button type="button" class="vibe-explore-card vibe-funny" onclick="showVibePage('entertainment')"><span>😂</span><strong>Naija laughs</strong><small>Comedy & funny clips</small><b>Explore →</b></button>
+   <button type="button" class="vibe-explore-card vibe-music" onclick="showVibePage('entertainment')"><span>🎧</span><strong>Music corner</strong><small>Sounds & music discovery</small><b>Explore →</b></button>
+   <button type="button" class="vibe-explore-card vibe-play" onclick="showVibePage('games')"><span>🎮</span><strong>Play zone</strong><small>Games, points & challenges</small><b>Play now →</b></button>
+   <button type="button" class="vibe-explore-card vibe-people" onclick="showVibePage('community')"><span>🤝</span><strong>Meet your people</strong><small>Join community conversations</small><b>Discover →</b></button>
+  </div>
+ </section>
 <section class="friend-discovery" style="background:#fff;border:1px solid #e2e6ed;border-radius:20px;padding:18px;margin:18px 0"><div class="feed-heading"><div><h2>👋 Find your people</h2><p>Suggestions use the city or town you choose in your profile, not your GPS location.</p></div><button type="button" class="daily-go" onclick="showVibePage('chat')">Open chats</button></div><div id="friend-suggestions" class="discover-grid"><p class="feed-empty">Add your city in Profile to see suggestions.</p></div><h3>Your friends</h3><div id="friends-list"><p class="feed-empty">Your accepted friends will appear here.</p></div></section><section class="social-composer">
  <div class="composer-title"><strong>What's happening?</strong><span>Share with VIBEBOX</span></div>
  <textarea id="home-post-text" maxlength="500" rows="3" placeholder="Write something for your VIBEBOX people…"></textarea>
