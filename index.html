@@ -3170,12 +3170,13 @@ profileFile?.addEventListener("change",async()=>{const preview=document.getEleme
 document.addEventListener("click",function(e){
  const button=e.target.closest("#profile-settings-toggle");
  if(!button)return;
+ e.preventDefault();e.stopImmediatePropagation();
  const panel=document.getElementById("profile-settings-panel");
  if(!panel)return;
  panel.hidden=!panel.hidden;
  button.setAttribute("aria-expanded",String(!panel.hidden));
  if(!panel.hidden)panel.scrollIntoView({behavior:"smooth",block:"start"});
-});
+},{capture:true});
 </script>
 
 <script>
