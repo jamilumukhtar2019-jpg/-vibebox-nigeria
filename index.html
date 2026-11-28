@@ -366,7 +366,7 @@ body{background:#fff;color:#18243b}
  <div class="live-feature-grid"><article><span>📡</span><h3>Start a live room</h3><p>Host a live video session when streaming is connected.</p><button type="button" disabled>Live broadcasting — coming soon</button></article><article><span>👀</span><h3>Discover live creators</h3><p>Find live rooms and join conversations.</p><button type="button" onclick="showVibePage('community')">Visit community</button></article><article><span>🛡️</span><h3>Safe live space</h3><p>Reporting, blocking and moderator controls will be part of the live experience.</p></article></div>
  </section></div>
 <div class="page-view" id="page-help"><section class="coming-panel"><div class="pill">🆘 VIBEBOX SUPPORT CENTRE</div><h2>How can we help?</h2><p>Ask a question, report a problem, or tell us about content or behaviour that makes VIBEBOX unsafe.</p><div style="display:grid;gap:12px;max-width:680px"><label for="help-category">What do you need help with?</label><select id="help-category" style="padding:12px;border-radius:10px"><option value="General enquiry">General enquiry</option><option value="Account and sign-in">Account and sign-in</option><option value="Report a post or content">Report a post or content</option><option value="Report a member">Report a member</option><option value="Friends and chat">Friends and chat</option><option value="Bug or technical problem">Bug or technical problem</option><option value="Safety concern">Safety concern</option><option value="Suggestion">Suggestion or feedback</option></select><label for="help-reference">Link or username involved (optional)</label><input id="help-reference" maxlength="300" placeholder="Paste a post link or member username" style="padding:12px;border-radius:10px"><label for="help-message">Describe your enquiry or report</label><textarea id="help-message" rows="5" maxlength="2000" placeholder="Tell us what happened and how we can help…" style="padding:12px;border-radius:10px"></textarea><button id="help-submit" class="action" type="button">Submit enquiry / report</button><p id="help-status" role="status" aria-live="polite"></p></div><div style="margin-top:22px;padding:14px;border-radius:14px;background:#eef2f8;color:#101c35"><strong>Safety reminder</strong><p>For urgent danger, contact local emergency services. Do not share passwords, bank details or verification codes in a report.</p></div><h3>My submitted reports</h3><div id="my-help-reports">Sign in to view your submitted enquiries.</div></section></div>
-<div class="page-view" id="page-account" data-page="account"><section class="coming-panel"><h2>🔐 VIBEBOX Account</h2><p>Join VIBEBOX or sign in to your existing account.</p><div id="account-signed-out"><label for="account-name">Display name (new accounts)</label><input id="account-name" maxlength="30" placeholder="Your name"><label for="account-email">Email address</label><input id="account-email" type="email" placeholder="you@example.com"><label for="account-password">Password (at least 6 characters)</label><input id="account-password" type="password" minlength="6" placeholder="Password"><button id="account-register" type="button" class="action">✨ Create account</button><button id="account-login" type="button" class="action" onclick="window.vibeboxLogin && window.vibeboxLogin()">🔓 Sign in</button><button id="account-google" type="button" class="action">Continue with Google</button></div><div id="account-signed-in" hidden><p>Signed in successfully!</p><button type="button" onclick="showVibePage(&quot;profile&quot;)" class="action">Open profile</button></div><p id="account-message" role="status"></p></section></div><div class="page-view" id="page-settings" data-page="settings">
+<div class="page-view" id="page-account" data-page="account"><section class="coming-panel"><h2>🔐 VIBEBOX Account</h2><p>Join VIBEBOX or sign in to your existing account.</p><div id="account-signed-out"><label for="account-name">Display name (new accounts)</label><input id="account-name" maxlength="30" placeholder="Your name"><label for="account-email">Email address</label><input id="account-email" type="email" placeholder="you@example.com"><label for="account-password">Password (at least 6 characters)</label><input id="account-password" type="password" minlength="6" placeholder="Password"><button id="account-register" type="button" class="action" onclick="return window.vibeboxCreateAccount(event)">✨ Create account</button><button id="account-login" type="button" class="action" onclick="window.vibeboxLogin && window.vibeboxLogin()">🔓 Sign in</button><button id="account-google" type="button" class="action" onclick="return window.vibeboxGoogleSignIn(event)">Continue with Google</button></div><div id="account-signed-in" hidden><p>Signed in successfully!</p><button type="button" onclick="showVibePage(&quot;profile&quot;)" class="action">Open profile</button></div><p id="account-message" role="status"></p></section></div><div class="page-view" id="page-settings" data-page="settings">
 <section class="panel" style="padding:20px"><h2>⚙️ Settings & preferences</h2><p>Personalise your VIBEBOX experience.</p>
 <div class="settings-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
 <div class="panel"><h3>🔔 Notifications</h3><p>Control activity alerts on this device.</p><label><input id="vb-notify-toggle" type="checkbox" checked> Enable in-app notifications</label></div>
@@ -927,6 +927,60 @@ window.publishCommunityPost = async function () {
 };
 </script>
 <script>
+/* Direct account button actions, independent of module event listeners. */
+window.vibeboxAccountServices = window.vibeboxAccountServices || (async () => {
+  const appSdk = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
+  const authSdk = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
+  const config = {
+    apiKey: "AIzaSyBsX-Ly_SLRySOjx8ERanWmoB_pWE2Fcps",
+    authDomain: "vibebox-nigeria.firebaseapp.com",
+    databaseURL: "https://vibebox-nigeria-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "vibebox-nigeria",
+    storageBucket: "vibebox-nigeria.appspot.com",
+    messagingSenderId: "103852372998",
+    appId: "1:103852372998:web:9f4f0a1f4a9a"
+  };
+  const app = appSdk.getApps().length ? appSdk.getApp() : appSdk.initializeApp(config);
+  return { authSdk, auth: authSdk.getAuth(app) };
+});
+window.vibeboxCreateAccount = async function(event) {
+  event?.preventDefault(); event?.stopImmediatePropagation();
+  const button=document.getElementById("account-register");
+  const say=v=>{const el=document.getElementById("account-message");if(el)el.textContent=v;};
+  const name=document.getElementById("account-name")?.value.trim();
+  const email=document.getElementById("account-email")?.value.trim();
+  const password=document.getElementById("account-password")?.value || "";
+  if(!name||!email||password.length<6){say("Enter your name, a valid email and a password of at least 6 characters.");return false;}
+  if(button)button.disabled=true;
+  say("Connecting securely…");
+  try {
+    const {authSdk,auth}=await window.vibeboxAccountServices();
+    const result=await authSdk.createUserWithEmailAndPassword(auth,email,password);
+    try{await authSdk.updateProfile(result.user,{displayName:name});}catch(e){console.warn(e);}
+    say("Account created successfully. Welcome to VIBEBOX, "+name+"!");
+  } catch(e) {say("Account creation failed: "+(e.code||e.message));console.error(e);}
+  finally {if(button)button.disabled=false;}
+  return false;
+};
+window.vibeboxGoogleSignIn = async function(event) {
+  event?.preventDefault(); event?.stopImmediatePropagation();
+  const button=document.getElementById("account-google");
+  const say=v=>{const el=document.getElementById("account-message");if(el)el.textContent=v;};
+  if(button)button.disabled=true;
+  say("Connecting to Google…");
+  try {
+    const {authSdk,auth}=await window.vibeboxAccountServices();
+    const provider=new authSdk.GoogleAuthProvider();
+    try {await authSdk.signInWithPopup(auth,provider);say("Google sign-in successful!");}
+    catch(e) {
+      if(["auth/popup-blocked","auth/popup-closed-by-user","auth/operation-not-supported-in-this-environment"].includes(e.code)){
+        say("Opening Google sign-in page…");await authSdk.signInWithRedirect(auth,provider);
+      } else throw e;
+    }
+  } catch(e) {say("Google sign-in failed: "+(e.code||e.message));console.error(e);}
+  finally {if(button)button.disabled=false;}
+  return false;
+};
 /* Independent login fallback: keeps email sign-in available if the main app module fails. */
 if (typeof window.vibeboxLogin !== "function") {
   window.vibeboxLogin = async function () {
