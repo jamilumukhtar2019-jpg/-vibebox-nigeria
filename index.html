@@ -952,7 +952,7 @@ document.getElementById("vibe-story-publish")?.addEventListener("click",async()=
  if(!message&&!image){status.textContent="Write a moment or add a picture first.";return;}
  if(!user){status.textContent="Please wait for sign-in, then try again.";return;}
  try{const member=(typeof directoryMembers!=="undefined"&&directoryMembers[user.uid])||{};await push(postsRef,{postType:"story",author:user.displayName||member.displayName||"VIBEBOX member",uid:user.uid,avatar:document.getElementById("profile-avatar-choice")?.value||member.avatar||"😀",message,image,createdAt:Date.now(),expiresAt:Date.now()+24*60*60*1000});input.value="";window.vbMomentImageData="";document.getElementById("vibe-story-image").value="";document.getElementById("vibe-story-image-preview").replaceChildren();status.textContent="Your moment is shared! It will disappear from view after 24 hours.";}
- catch(error){console.error(error);status.textContent="Could not share your moment. Please try again.";}
+ catch(error){console.error("VIBEBOX moment publish failed:",error);status.textContent=error?.code==="PERMISSION_DENIED"?"VIBEBOX database permission denied. Check Firebase Database rules.":(error?.message?("Moment failed: "+error.message):"Could not share your moment. Please try again.");}
 });
 let homeFeedFilter="all";
 document.getElementById("home-feed-filters")?.addEventListener("click",e=>{const btn=e.target.closest("[data-feed-filter]");if(!btn)return;homeFeedFilter=btn.dataset.feedFilter;document.querySelectorAll("#home-feed-filters .feed-filter").forEach(x=>x.classList.toggle("active",x===btn));if(window.latestVibePosts)renderSocialFeed(window.latestVibePosts);});
@@ -1934,47 +1934,7 @@ function vbStatusAction(type){const sel=document.getElementById('home-post-type'
 </section>
 </div>
 <div class="page-view" id="page-chat"><section class="panel" style="padding:18px"><div class="pill">✉️ VIBEBOX MESSAGES</div><h2>Chat with your friends</h2><p>Private one-to-one conversations are for accepted friends only. Be careful not to share passwords or financial details.</p><div class="chat-layout" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px"><div><h3>Your friends</h3><div id="chat-friend-list"></div></div><div style="background:#fff;color:#101c35;border-radius:16px;padding:14px"><h3 id="chat-heading">Choose a friend</h3><div id="chat-messages" style="height:250px;overflow:auto;border:1px solid #e3e8f0;border-radius:12px;padding:10px">Your conversation will appear here.</div><div style="display:flex;gap:8px;margin-top:10px"><input id="chat-message-input" maxlength="1000" placeholder="Write a message…" style="min-width:0;flex:1;padding:11px;border:1px solid #d6dce6;border-radius:10px"><button id="chat-send-button" type="button" class="action" disabled>Send</button></div><p id="chat-status" class="small-note"></p></div></div></section></div><div class="page-view" id="page-notifications"><section class="panel" style="padding:20px"><div class="pill">🔔 VIBEBOX NOTIFICATIONS</div><h2>Activity centre</h2><p>Keep track of reactions and conversations around your posts. Activity is shown here when available while signed in.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><span class="pill">💚 Reactions</span><span class="pill">💬 Conversations</span><span class="pill">✨ Community</span></div><div class="notification-filter-bar"><button type="button" class="notification-filter active" data-notif-filter="all">All activity</button><button type="button" class="notification-filter" data-notif-filter="like">💚 Likes</button><button type="button" class="notification-filter" data-notif-filter="comment">💬 Comments</button><button type="button" class="notification-filter" data-notif-filter="follow">👤 New followers</button></div><div id="notifications-list" aria-live="polite"><p class="media-note">Sign in to see your notifications.</p></div></section></div>
-<style>.profile-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.profile-settings-button{border:0;background:#d8ff58;color:#101c35;border-radius:13px;padding:12px 15px;font-weight:900;cursor:pointer}.profile-stat{background:#f1f5fa;border-radius:14px;padding:12px 16px}.profile-stat strong{display:block;font-size:22px}.profile-stat small{color:#68728a}.profile-tab{background:#f1f4f8;color:#101c35;border:1px solid #e2e7ee;border-radius:12px;padding:10px 13px;font-weight:800;white-space:nowrap}.profile-tab.active{background:#101c35;color:#d8ff58}.profile-showcase{border:1px solid #e7eaf1}@media(max-width:600px){.profile-topline{align-items:flex-start}}</style><div class="page-view" id="page-profile" data-page="profile">
-<section id="vibebox-account" style="margin:28px 0;padding:22px;border-radius:24px;background:#101c35;color:#fff">
-  <div class="pill">YOUR MEMBER PROFILE</div>
-  <div class="profile-topline"><h2 style="margin:8px 0">Your profile</h2><button type="button" id="profile-settings-toggle" class="profile-settings-button">⚙️ Profile settings</button></div>
-  <p style="color:#c7cee0;margin-top:0">Your activity, posts and personal details in one place.</p>
-  <div id="account-profile-login-note" class="profile-login-note">Your profile is loading. If you are signed out, open the Account page to sign in or create an account.</div>
-
-
-    <div class="profile-showcase" style="margin:18px 0;background:#fff;color:#18243b;border-radius:20px;padding:17px">
-<div class="profile-stat-row" style="display:flex;gap:12px;flex-wrap:wrap"><div class="profile-stat"><strong id="profile-friends-count">0</strong><small>Friends</small></div><div class="profile-stat"><strong id="profile-followers-count">—</strong><small>Followers</small></div><div class="profile-stat"><strong id="profile-post-count">0</strong><small>Posts</small></div></div>
-<div class="profile-tabs" style="display:flex;gap:8px;overflow-x:auto;margin:16px 0"><button type="button" class="profile-tab active" data-profile-tab="posts">📝 Posts</button><button type="button" class="profile-tab" data-profile-tab="reels">🎬 Reels</button><button type="button" class="profile-tab" data-profile-tab="gallery">🖼️ Gallery</button><button type="button" class="profile-tab" data-profile-tab="documents">📄 Documents</button></div>
-<div id="profile-showcase-content"><p class="feed-empty">Your posts, reels, pictures and public links will appear here.</p></div>
-<p class="small-note" style="color:#68758a">Reels and gallery currently display posts shared to VIBEBOX with media links. Direct uploads will be added when storage is available.</p>
-</div>
-  <div id="account-signed-in" hidden>
-    <div class="profile-hero-card">
-      <div class="profile-avatar-stage"><img id="account-avatar" alt="Member profile avatar" width="116" height="116" hidden><span id="account-avatar-emoji">😀</span></div>
-      <div class="profile-hero-details"><strong id="account-display-name"></strong><div id="account-user-email" style="color:#c7cee0;font-size:13px"></div><div id="account-user-handle" style="color:#d8ff58;font-size:13px"></div><p id="profile-bio-preview" style="color:#d8deeb;margin:8px 0 0"></p></div>
-    </div>
-<div id="profile-settings-panel" hidden style="margin:18px 0;background:#fff;color:#18243b;border-radius:20px;padding:18px"><h3 style="margin:20px 0 8px">Edit your member profile</h3>
-    <label for="profile-username" style="display:block;margin:10px 0 5px;font-weight:800">Username</label>
-    <input id="profile-username" maxlength="20" placeholder="e.g. vibe_creator" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:9px">
-    <label for="profile-bio" style="display:block;margin:8px 0 5px;font-weight:800">About me</label>
-    <textarea id="profile-bio" maxlength="160" rows="2" placeholder="Tell the community a little about yourself" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:9px"></textarea>
-    <label for="profile-location" style="display:block;margin:8px 0 5px;font-weight:800">Location (optional)</label>
-    <input id="profile-location" maxlength="60" placeholder="City or state" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:12px">
-    <label for="profile-headline" style="display:block;margin:8px 0 5px;font-weight:800">Headline / what you do</label><input id="profile-headline" maxlength="80" placeholder="Creator, student, gamer, entrepreneur…" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:9px"><label for="profile-interests" style="display:block;margin:8px 0 5px;font-weight:800">Interests</label><input id="profile-interests" maxlength="120" placeholder="Music, football, comedy, tech…" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:9px"><label for="profile-website" style="display:block;margin:8px 0 5px;font-weight:800">Website / portfolio link</label><input id="profile-website" type="url" placeholder="https://…" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:9px"><label for="profile-social" style="display:block;margin:8px 0 5px;font-weight:800">Social profile link</label><input id="profile-social" type="url" placeholder="https://…" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:9px"><label for="profile-document" style="display:block;margin:8px 0 5px;font-weight:800">Featured work / public document link</label><input id="profile-document" type="url" placeholder="Link to work sample or portfolio document" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:12px"><div id="profile-completion" style="background:#263653;padding:12px;border-radius:13px;margin:10px 0;color:#d8ff58;font-weight:800">Profile completeness</div><label for="profile-photo-url" style="display:block;margin:8px 0 5px;font-weight:800">Profile picture URL (optional)</label>
-    <input id="profile-photo-url" type="url" placeholder="Paste a public image link" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52607b;margin-bottom:12px">
-    <label for="profile-avatar-choice" style="display:block;margin:8px 0 5px;font-weight:800">Choose a built-in avatar</label>
-    <select id="profile-avatar-choice" style="width:100%;padding:12px;border-radius:10px;margin-bottom:12px">
-      <option value="😀">😀 Smiling</option><option value="😎">😎 Cool</option><option value="🤩">🤩 Star</option><option value="🥳">🥳 Party</option><option value="🦁">🦁 Lion</option><option value="🐼">🐼 Panda</option><option value="🐯">🐯 Tiger</option><option value="🦋">🦋 Butterfly</option><option value="⚽">⚽ Football</option><option value="🎧">🎧 Music</option>
-    </select>
-    <p class="small-note">Use a public image URL or choose an avatar. Direct phone uploads need cloud storage, which is currently unavailable on the free setup.</p>
-<button id="profile-save" type="button" class="action">Save profile</button>
-    <button id="account-logout" type="button" class="action" style="margin:10px 0 0;background:#52607b">Sign out</button>
-  </div></div>
-  <p id="account-message" role="status" aria-live="polite" style="margin:12px 0 0;color:#d8ff58"></p>
-</section>
-
-</div>
-<div class="page-view" id="page-community">
+<style>.profile-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.profile-settings-button{border:0;background:#d8ff58;color:#101c35;border-radius:13px;padding:12px 15px;font-weight:900;cursor:pointer}.profile-stat{background:#f1f5fa;border-radius:14px;padding:12px 16px}.profile-stat strong{display:block;font-size:22px}.profile-stat small{color:#68728a}.profile-tab{background:#f1f4f8;color:#101c35;border:1px solid #e2e7ee;border-radius:12px;padding:10px 13px;font-weight:800;white-space:nowrap}.profile-tab.active{background:#101c35;color:#d8ff58}.profile-showcase{border:1px solid #e7eaf1}@media(max-width:600px){.profile-topline{align-items:flex-start}}</style><div class="page-view" id="page-community">
 <section class="panel" style="padding:18px;margin-bottom:16px"><h2>🌍 Explore your people</h2><p>Find spaces for learning, hometown conversations, entertainment, creators and hobbies.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px"><div class="panel"><strong>🎓 Campus & learning</strong><p>Study tips and student gist</p></div><div class="panel"><strong>📍 Hometown</strong><p>Connect around your area</p></div><div class="panel"><strong>🎬 Creators</strong><p>Share ideas and talent</p></div><div class="panel"><strong>⚽ Sports & games</strong><p>Friendly fan discussions</p></div></div></section><section class="coming-panel community-builder">
  <div class="pill">👥 BUILD YOUR OWN SPACE</div><h2>Create a VIBEBOX community</h2>
  <p>Members can start interest-based spaces for schools, towns, hobbies, creators and fan groups.</p>
@@ -3170,13 +3130,15 @@ profileFile?.addEventListener("change",async()=>{const preview=document.getEleme
 document.addEventListener("click",function(e){
  const button=e.target.closest("#profile-settings-toggle");
  if(!button)return;
- e.preventDefault();e.stopImmediatePropagation();
- const panel=document.getElementById("profile-settings-panel");
+ const account=button.closest("#vibebox-account")||button.closest(".page-view");
+ const panel=account?.querySelector("#profile-settings-panel");
  if(!panel)return;
+ e.preventDefault();
  panel.hidden=!panel.hidden;
  button.setAttribute("aria-expanded",String(!panel.hidden));
+ button.textContent=panel.hidden?"✏️ Edit profile":"✖ Close editor";
  if(!panel.hidden)panel.scrollIntoView({behavior:"smooth",block:"start"});
-},{capture:true});
+});
 </script>
 
 <script>
