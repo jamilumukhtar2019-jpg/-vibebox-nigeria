@@ -555,8 +555,6 @@ let mathA=0,mathB=0,mathOp="+",mathAns=0;function newMath(){mathA=Math.floor(Mat
 const scrambleBank=[["NIGERIA","NRAIEG"],["DANFO","FODAN"],["JOLLOF","LOJOLF"],["VIBES","SEBIV"],["LAGOS","GASOL"],["MUSIC","CISUM"]];let scrambleAnswer="";function newScramble(){let item=scrambleBank[Math.floor(Math.random()*scrambleBank.length)];scrambleAnswer=item[0];let s=item[1];if(s===scrambleAnswer)s=s.split("").reverse().join("");document.getElementById("scramble-word").textContent=s;document.getElementById("scramble-input").value="";document.getElementById("scramble-result").textContent="";}newScramble();function checkScramble(){let v=document.getElementById("scramble-input").value.trim().toUpperCase(),out=document.getElementById("scramble-result");if(v===scrambleAnswer){out.textContent="Correct! You're sharp. 🎉";done(9);newScramble();}else out.textContent="Not yet—keep trying!";}
 </script>
 <script>
-window.addEventListener("error",function(e){var el=document.getElementById("vibebox-diagnostic");if(!el){el=document.createElement("div");el.id="vibebox-diagnostic";el.style.cssText="position:fixed;bottom:8px;left:8px;right:8px;background:#fff0f0;color:#8b1a1a;padding:12px;border:1px solid #d33;border-radius:12px;z-index:999999;font:14px sans-serif";document.body.appendChild(el);}el.textContent="VIBEBOX startup error: "+(e.message||"unknown")+" · "+(e.filename||"")+" line "+(e.lineno||"");});
-window.addEventListener("unhandledrejection",function(e){var el=document.getElementById("vibebox-diagnostic");if(!el){el=document.createElement("div");el.id="vibebox-diagnostic";el.style.cssText="position:fixed;bottom:8px;left:8px;right:8px;background:#fff0f0;color:#8b1a1a;padding:12px;border:1px solid #d33;border-radius:12px;z-index:999999;font:14px sans-serif";document.body.appendChild(el);}el.textContent="VIBEBOX error: "+(e.reason&&e.reason.message||e.reason||"unknown");});
 </script>\n<script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
@@ -848,6 +846,6 @@ window.publishCommunityPost = async function () {
  try{const memberProfile=(typeof directoryMembers!=="undefined"&&directoryMembers[auth.currentUser?.uid])||{};const profilePhoto=document.getElementById("profile-photo-url")?.value.trim()||auth.currentUser?.photoURL||memberProfile.photoURL||"";await push(postsRef,{author,message,createdAt:Date.now(),uid:auth.currentUser?.uid||"",avatar:document.getElementById("profile-avatar-choice")?.value||memberProfile.avatar||"😀",photoURL:/^https:\/\//i.test(profilePhoto)?profilePhoto:""});input.value="";document.getElementById("community-count").textContent="0/500";if(status)status.textContent="Your post has been shared with VIBEBOX!";}
  catch(error){console.error(error);if(status)status.textContent="Could not publish. Please try again.";}
 };
-</script>,
+</script>
 </body>
 </html>
