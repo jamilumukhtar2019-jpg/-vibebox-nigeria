@@ -400,7 +400,7 @@ document.getElementById("profile-save")?.addEventListener("click", async () => {
   }
   try {
     sayAccount("Saving your profile…");
-    const photoURL = user.photoURL || "";
+    const photoURL = customPhotoURL || user.photoURL || "";
     const profile = { uid:user.uid, displayName:user.displayName || "VIBEBOX member", email:user.email || "", username, bio, location, avatar:avatarChoice, photoURL, updatedAt:Date.now() };
     await set(ref(db, "profiles/" + user.uid), profile);
     const avatar = document.getElementById("account-avatar"), emoji = document.getElementById("account-avatar-emoji");
