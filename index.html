@@ -619,18 +619,25 @@ document.getElementById("media-clear")?.addEventListener("click",()=>{
 });
 renderMediaPosts();
 
-// Personalised arcade rotation: random starting order, then a guaranteed visible change.
-function shuffleVibeGames(){
- const grid=document.querySelector("#vibe-games .game-grid");if(!grid)return;
+// Games on both the homepage and arcade rotate every 25 seconds.
+function shuffleGameGrid(grid){
+ if(!grid)return;
  const cards=Array.from(grid.children);if(cards.length<2)return;
  for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
  cards.forEach(card=>grid.appendChild(card));
- const status=document.getElementById("game-shuffle-status");if(status)status.textContent="🎲 Your game order is ready — games rotate every 12 seconds";
+}
+function shuffleVibeGames(){
+ shuffleGameGrid(document.querySelector("#vibe-games .game-grid"));
+ shuffleGameGrid(document.querySelector("#page-home .home-mix-grid"));
+ const status=document.getElementById("game-shuffle-status");if(status)status.textContent="🎲 Game order shuffled — both game areas rotate every 25 seconds";
+}
+function rotateGameGrid(grid){
+ if(grid&&grid.children.length>1)grid.appendChild(grid.firstElementChild);
 }
 function rotateVibeGames(){
- const grid=document.querySelector("#vibe-games .game-grid");if(!grid||grid.children.length<2)return;
- grid.appendChild(grid.firstElementChild);
- const status=document.getElementById("game-shuffle-status");if(status)status.textContent="🎮 Games are changing — next change in 12 seconds";
+ rotateGameGrid(document.querySelector("#vibe-games .game-grid"));
+ rotateGameGrid(document.querySelector("#page-home .home-mix-grid"));
+ const status=document.getElementById("game-shuffle-status");if(status)status.textContent="🎮 Homepage and arcade games change every 25 seconds";
 }
 shuffleVibeGames();
 setInterval(rotateVibeGames,25000);
