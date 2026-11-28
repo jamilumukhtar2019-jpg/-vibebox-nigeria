@@ -18,7 +18,7 @@ jobs:
           python3 - <<'PY'
           import re
           s=open('index.html',encoding='utf-8').read()
-          scripts=re.findall(r'<script\\b[^>]*>(.*?)</script>',s,re.S|re.I)
+          scripts=re.findall(r'<script\b[^>]*>(.*?)</script>',s,re.S|re.I)
           for i,code in enumerate(scripts):
               if code.strip():
                   open(f'/tmp/script{i}.js','w',encoding='utf-8').write(code)
