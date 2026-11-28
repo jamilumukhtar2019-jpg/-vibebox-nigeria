@@ -10,7 +10,7 @@
 .xp-panel{margin:18px 0;background:#101c35;color:#fff;border-radius:20px;padding:20px}.xp-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.xp-panel h3{margin:0 0 8px}.xp-panel p{margin:7px 0;color:#c7cee0}.xp-bar{height:10px;background:#35435f;border-radius:20px;overflow:hidden;margin-top:12px}.xp-bar span{height:100%;display:block;background:#d8ff58;width:0;transition:width .4s}.xp-panel .xp-small{font-size:13px;color:#c7cee0}.level-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#d8ff58;color:#101c35;font-weight:950;padding:16px 20px;border-radius:16px;z-index:9;display:none;box-shadow:0 10px 30px #0003}.level-toast.show{display:block;animation:pop .5s}@keyframes pop{0%{transform:translateX(-50%) scale(.7)}100%{transform:translateX(-50%) scale(1)}}
 @media(max-width:650px){.top{padding-bottom:65px}.hero{margin-top:43px}.hero h1{letter-spacing:-2px}.daily{align-items:flex-start;flex-direction:column;padding:22px}.grid{grid-template-columns:1fr}.card{min-height:220px}.sharebar{align-items:flex-start;flex-direction:column}.sharebar button{width:100%}.sectionhead{align-items:flex-start;flex-direction:column;gap:5px}.navright .pill{display:none}}
 
-.page-nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0 18px;position:sticky;top:0;z-index:4;background:var(--paper)}.page-nav button{flex:0 0 auto;border:1px solid #d9deea;background:#fff;color:var(--ink);border-radius:14px;padding:10px 14px;font-weight:850;cursor:pointer}.page-nav button.active{background:var(--ink);color:var(--lime);border-color:var(--ink)}.page-view{display:none;animation:pageIn .2s ease}.page-view.active{display:block}@keyframes pageIn{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}.coming-panel{background:#101c35;color:#fff;border-radius:24px;padding:28px;margin:20px 0}.coming-panel p{color:#c7cee0;line-height:1.6}.daily-extra{display:flex;flex-direction:column;gap:9px;align-items:flex-start}.streak{font-weight:900;font-size:13px;color:#30421a}.daily-go,.daily-share{border:0;border-radius:12px;padding:11px 14px;font-weight:850;cursor:pointer}.daily-go{background:var(--ink);color:white}.daily-share{background:#fff;color:var(--ink)}
+.page-nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0 18px;position:sticky;top:0;z-index:4;background:var(--paper)}.page-nav button{flex:0 0 auto;border:1px solid #d9deea;background:#fff;color:var(--ink);border-radius:14px;padding:10px 14px;font-weight:850;cursor:pointer}.page-nav button.active{background:var(--ink);color:var(--lime);border-color:var(--ink)}.profile-login-note{padding:18px;background:#263653;border-radius:14px;color:#d8ff58;font-weight:750}.page-view{display:none;animation:pageIn .2s ease}.page-view.active{display:block}@keyframes pageIn{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}.coming-panel{background:#101c35;color:#fff;border-radius:24px;padding:28px;margin:20px 0}.coming-panel p{color:#c7cee0;line-height:1.6}.daily-extra{display:flex;flex-direction:column;gap:9px;align-items:flex-start}.streak{font-weight:900;font-size:13px;color:#30421a}.daily-go,.daily-share{border:0;border-radius:12px;padding:11px 14px;font-weight:850;cursor:pointer}.daily-go{background:var(--ink);color:white}.daily-share{background:#fff;color:var(--ink)}
 
 /* VIBE GAMES arcade */
 .arcade{margin-top:42px;background:#101c35;color:#fff;border-radius:28px;padding:26px;overflow:hidden}.arcade-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.arcade-head h2{font-size:clamp(26px,4vw,38px);margin:6px 0;letter-spacing:-1px}.arcade-head p{color:#c7cee0;margin:0}.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}.game-tile{border-radius:20px;padding:18px;color:#101c35;display:flex;flex-direction:column;min-height:235px}.game-tile h3{font-size:21px;margin:8px 0}.game-tile p{margin:0 0 14px;line-height:1.5}.game-tile button{border:0;background:#101c35;color:white;border-radius:12px;padding:12px 15px;font-weight:900;cursor:pointer;margin-top:auto;align-self:flex-start}.game-area{margin-top:13px;background:#ffffffa8;border-radius:15px;padding:14px;min-height:40px}.game-area input{max-width:100%;padding:12px;border-radius:10px;border:1px solid #9ba6b6}.game-area button{margin:8px 5px 0 0}.game-score{font-weight:900;margin-top:9px}.arcade-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.arcade-tabs span{background:#263653;color:#e8ebf3;padding:8px 12px;border-radius:30px;font-size:12px;font-weight:800}.game-result{font-weight:850;margin-top:10px;min-height:20px}
@@ -36,22 +36,11 @@
 </div>
 <div class="page-view" id="page-profile">
 <section id="vibebox-account" style="margin:28px 0;padding:22px;border-radius:24px;background:#101c35;color:#fff">
-  <div class="pill">YOUR VIBEBOX ACCOUNT</div>
-  <h2 style="margin:8px 0">Join the community</h2>
-  <p style="color:#c7cee0;margin-top:0">Create an account or sign in with email or Google.</p>
-  <div id="account-signed-out">
-    <label for="account-name" style="display:block;margin:12px 0 6px;font-weight:800">Display name (for new accounts)</label>
-    <input id="account-name" maxlength="30" autocomplete="nickname" placeholder="Choose your VIBEBOX name" style="width:100%;padding:13px;border-radius:12px;border:1px solid #52607b;margin-bottom:10px">
-    <label for="account-email" style="display:block;margin:8px 0 6px;font-weight:800">Email address</label>
-    <input id="account-email" type="email" autocomplete="email" placeholder="you@example.com" style="width:100%;padding:13px;border-radius:12px;border:1px solid #52607b;margin-bottom:10px">
-    <label for="account-password" style="display:block;margin:8px 0 6px;font-weight:800">Password</label>
-    <input id="account-password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" style="width:100%;padding:13px;border-radius:12px;border:1px solid #52607b;margin-bottom:12px">
-    <div style="display:flex;gap:9px;flex-wrap:wrap">
-      <button id="account-register" type="button" class="action">Create account</button>
-      <button id="account-login" type="button" class="action">Sign in</button>
-      <button id="account-google" type="button" class="action" style="background:#fff;color:#101c35">Continue with Google</button>
-    </div>
-  </div>
+  <div class="pill">YOUR MEMBER PROFILE</div>
+  <h2 style="margin:8px 0">Your VIBEBOX identity</h2>
+  <p style="color:#c7cee0;margin-top:0">Manage the details other members will see when public profiles are enabled.</p>
+  <div id="account-signed-out" class="profile-login-note">Please sign in from Settings to create and edit your member profile.</div>
+
 
   <div id="account-signed-in" hidden>
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
@@ -98,7 +87,19 @@
 </div>
 <div class="page-view" id="page-entertainment"><section class="coming-panel"><div class="pill">🎬 ENTERTAINMENT</div><h2>Videos, music and creative challenges</h2><p>This will be the home for video posts, music challenges, creator content and media discovery.</p><p><strong>Coming next:</strong> video uploads, music challenge posts and reactions.</p></section></div>
 <div class="page-view" id="page-live"><section class="coming-panel"><div class="pill">🔴 VIBEBOX LIVE</div><h2>Go live. Watch live. Connect.</h2><p>This dedicated page is reserved for live video streaming and live audience interaction.</p><p><strong>Coming next:</strong> live rooms, host profiles and viewer chat.</p></section></div>
-<div class="page-view" id="page-settings"><section class="coming-panel"><div class="pill">⚙️ SETTINGS</div><h2>Your VIBEBOX preferences</h2><p>Account preferences, language, privacy and notification controls will live here.</p><p>Use the language selector at the top of the app for now.</p></section></div>
+<div class="page-view" id="page-settings"><section class="coming-panel"><div class="pill">⚙️ SETTINGS & ACCOUNT</div><h2>Account access</h2><p>Create your VIBEBOX account or sign in with email or Google. After signing in, visit Profile to edit your member details.</p>  <div id="account-signed-out">
+    <label for="account-name" style="display:block;margin:12px 0 6px;font-weight:800">Display name (for new accounts)</label>
+    <input id="account-name" maxlength="30" autocomplete="nickname" placeholder="Choose your VIBEBOX name" style="width:100%;padding:13px;border-radius:12px;border:1px solid #52607b;margin-bottom:10px">
+    <label for="account-email" style="display:block;margin:8px 0 6px;font-weight:800">Email address</label>
+    <input id="account-email" type="email" autocomplete="email" placeholder="you@example.com" style="width:100%;padding:13px;border-radius:12px;border:1px solid #52607b;margin-bottom:10px">
+    <label for="account-password" style="display:block;margin:8px 0 6px;font-weight:800">Password</label>
+    <input id="account-password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" style="width:100%;padding:13px;border-radius:12px;border:1px solid #52607b;margin-bottom:12px">
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <button id="account-register" type="button" class="action">Create account</button>
+      <button id="account-login" type="button" class="action">Sign in</button>
+      <button id="account-google" type="button" class="action" style="background:#fff;color:#101c35">Continue with Google</button>
+    </div>
+  </div></section><section class="coming-panel"><h2>App preferences</h2><p>Language, privacy and notification controls will be added here.</p><p>Use the language selector at the top of the app for now.</p></section></div><h2>Your VIBEBOX preferences</h2><p>Account preferences, language, privacy and notification controls will live here.</p><p>Use the language selector at the top of the app for now.</p></section></div>
 <div class="page-view active" id="page-home-extras" data-page="home"><div class="progress"><span id="progress-fill"></span></div><div style="font-size:12px;color:#68728a;margin-top:7px" id="progress-label">0 of 5 experiences explored</div><section class="xp-panel" id="xp-panel"><div class="xp-row"><div><h3>⭐ VIBE LEVEL</h3><p id="xp-level">Vibe Starter · Level 1</p></div><strong id="xp-total">0 XP</strong></div><p class="xp-small" id="xp-next">Complete activities to earn points.</p><div class="xp-bar"><span id="xp-fill"></span></div></section><div class="level-toast" id="level-toast">🎉 LEVEL UP!</div>
 </div>
 <div class="page-view active" id="page-home-footer" data-page="home"><section class="sharebar"><div><strong id="share-title">Found a vibe? Pass it on.</strong><p id="share-text">Send today's VIBEBOX to your people. Let the group chat decide.</p></div><button onclick="shareVibe()" id="share-button">Share VIBEBOX ↗</button></section>
