@@ -633,7 +633,7 @@ function rotateVibeGames(){
  const status=document.getElementById("game-shuffle-status");if(status)status.textContent="🎮 Games are changing — next change in 12 seconds";
 }
 shuffleVibeGames();
-setInterval(rotateVibeGames,12000);
+setInterval(rotateVibeGames,25000);
 
 // Arcade mini-games (self-contained; no external libraries)
 let tapTimer=null,tapCount=0,tapActive=false;function startTapRush(){if(tapActive)return;tapCount=0;tapActive=true;document.getElementById("tap-score").textContent="Taps: 0";const area=document.getElementById("tap-area");area.querySelector("button").textContent="TAP ME!";area.querySelector("button").onclick=function(){if(tapActive){tapCount++;document.getElementById("tap-score").textContent="Taps: "+tapCount;}};document.getElementById("tap-result").textContent="Go!";tapTimer=setTimeout(()=>{tapActive=false;area.querySelector("button").textContent="Play again";area.querySelector("button").onclick=startTapRush;document.getElementById("tap-result").textContent="Time! You scored "+tapCount+" taps.";if(tapCount>=20)done(6)},10000);}
