@@ -3549,37 +3549,10 @@ const publish=document.getElementById("vibe-story-publish");
 publish?.addEventListener("click",async(e)=>{e.stopImmediatePropagation();e.preventDefault();const input=document.getElementById("vibe-story-text"),status=document.getElementById("vibe-story-status"),message=input.value.trim(),user=window.firebaseAuth?.currentUser||null,image=window.vbMomentImageData||"";if(!message&&!image){status.textContent="Write a moment or select a picture.";return;}status.textContent="Sharing moment…";try{const authObj=window.vibeboxAuthRef||user;if(!user){status.textContent="Please wait for sign-in.";return;}const appSdk=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),authSdk=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),dbSdk=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js");const cfg={apiKey:"AIzaSyBsX-Ly_SLRySOjx8ERanWmoB_pWE2Fcps",authDomain:"vibebox-nigeria.firebaseapp.com",databaseURL:"https://vibebox-nigeria-default-rtdb.europe-west1.firebasedatabase.app",projectId:"vibebox-nigeria",storageBucket:"vibebox-nigeria.firebasestorage.app",messagingSenderId:"585386703481",appId:"1:585386703481:web:5cd42334320c4ace7672a8"};const app=appSdk.getApps().length?appSdk.getApp():appSdk.initializeApp(cfg);const activeUser=authSdk.getAuth(app).currentUser;if(!activeUser){status.textContent="Please sign in to share.";return;}const db=dbSdk.getDatabase(app);await dbSdk.push(dbSdk.ref(db,"community/posts"),{postType:"story",author:activeUser.displayName||"VIBEBOX member",uid:activeUser.uid,message,image,createdAt:Date.now(),expiresAt:Date.now()+86400000});input.value="";window.vbMomentImageData="";storyFile.value="";document.getElementById("vibe-story-image-preview").replaceChildren();status.textContent="Moment shared! It will expire after 24 hours."; }catch(err){console.error(err);status.textContent="Sharing failed. Your database may reject image data due its free storage limits."; }},{capture:true});
 })();
 </script>
-<!-- VIBEBOX auth handler repair v2 -->
-<script type="module">
-import {getApps,getApp,initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,setPersistence,browserLocalPersistence,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getDatabase,ref,get,set} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-const cfg={apiKey:"AIzaSyBs-X-Ly_SLRySOjx8ERanWmoB_pWE2Fcps",authDomain:"vibebox-nigeria.firebaseapp.com",databaseURL:"https://vibebox-nigeria-default-rtdb.europe-west1.firebasedatabase.app",projectId:"vibebox-nigeria",storageBucket:"vibebox-nigeria.firebasestorage.app",messagingSenderId:"585386703481",appId:"1:585386703481:web:5cd42334320c4ace7672a8"};
-const app=getApps().length?getApp():initializeApp(cfg);const auth=getAuth(app);const db=getDatabase(app);
-try{await setPersistence(auth,browserLocalPersistence);}catch(e){console.warn(e);}
-const say=m=>document.querySelectorAll('[id="account-message"]').forEach(x=>x.textContent=m);
-async function profileSync(u){if(!u||u.isAnonymous)return;try{let old={};const s=await get(ref(db,"profiles/"+u.uid));if(s.exists())old=s.val()||{};const p={...old,uid:u.uid,displayName:u.displayName||old.displayName||"VIBEBOX member",email:u.email||old.email||"",photoURL:u.photoURL||old.photoURL||"",updatedAt:Date.now()};await set(ref(db,"profiles/"+u.uid),p);await set(ref(db,"publicDirectory/"+u.uid),{uid:p.uid,displayName:p.displayName,username:old.username||"",email:p.email,photoURL:p.photoURL,avatar:old.avatar||"😀",bio:old.bio||"",location:old.location||"",updatedAt:p.updatedAt});}catch(e){console.warn("Optional profile sync failed (authentication remains successful)",e);}}
-async function finish(u){try{if(typeof showAccount==="function")showAccount(u);/* keep the current page after sign-in */}catch(e){}profileSync(u).catch(()=>{});}
-window.vibeboxLogin=async()=>{const email=document.getElementById("account-email")?.value.trim(),pw=document.getElementById("account-password")?.value,b=document.getElementById("account-login");if(!email||!pw){say("Enter your email and password.");return;}if(b)b.disabled=true;say("Signing in…");try{const r=await signInWithEmailAndPassword(auth,email,pw);await finish(r.user);say("Signed in successfully!");}catch(e){say(e.code==="auth/invalid-credential"?"Email or password is incorrect.":"Sign-in failed: "+(e.code||e.message));console.error(e);}finally{if(b)b.disabled=false;}};
-window.vibeboxGoogleSignIn=async(ev)=>{ev?.preventDefault();ev?.stopImmediatePropagation();const b=document.getElementById("account-google");if(b)b.disabled=true;say("Connecting to Google…");try{const p=new GoogleAuthProvider();try{const r=await signInWithPopup(auth,p);await finish(r.user);say("Google sign-in successful!");}catch(e){if(["auth/popup-blocked","auth/popup-closed-by-user","auth/operation-not-supported-in-this-environment"].includes(e.code)){await signInWithRedirect(auth,p);}else throw e;}}catch(e){say("Google sign-in failed: "+(e.code||e.message));console.error(e);}finally{if(b)b.disabled=false;}return false;};
-try{const r=await getRedirectResult(auth);if(r?.user){await finish(r.user);say("Google sign-in successful!");}}catch(e){say("Google sign-in failed: "+(e.code||e.message));console.error(e);}
-onAuthStateChanged(auth,u=>{if(u&&!u.isAnonymous)profileSync(u).catch(()=>{});});
-</script>
-<!-- VIBEBOX profile display and page restore fix -->
-<script>
-(function(){
- const original=window.showVibePage;
- if(typeof original==="function")window.showVibePage=function(page){try{sessionStorage.setItem("vb-last-page",page);}catch(e){}return original(page);};
- function restore(){try{const p=sessionStorage.getItem("vb-last-page");if(p&&document.getElementById("page-"+p)&&typeof window.showVibePage==="function")window.showVibePage(p);}catch(e){}}
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",restore,{once:true});else setTimeout(restore,0);
-})();
-</script>
 
-<!-- VIBEBOX profile identity and page restore hardening -->
-<script type="module">
-import {getApps,getApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";import {getDatabase,ref,get} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-const app=getApps().length?getApp():null;if(app){const auth=getAuth(app),db=getDatabase(app);onAuthStateChanged(auth,async u=>{if(!u||u.isAnonymous)return;const setText=(id,v)=>document.querySelectorAll('[id="'+id+'"]').forEach(e=>e.textContent=v);setText('account-display-name',u.displayName||u.email?.split('@')[0]||'VIBEBOX member');setText('account-user-email',u.email||'');setText('vb-profile-title',u.displayName||'Your profile');document.querySelectorAll('[id="account-signed-in"]').forEach(e=>e.hidden=false);document.querySelectorAll('[id="account-signed-out"]').forEach(e=>e.hidden=true);try{const s=await get(ref(db,'profiles/'+u.uid));const p=s.exists()?s.val():{};setText('account-user-handle',p.username?'@'+p.username:'Choose your username');setText('profile-bio-preview',p.bio||'Add a short bio to introduce yourself.');document.querySelectorAll('[id="account-avatar"]').forEach(el=>{const url=p.photoURL||u.photoURL;if(url){el.src=url;el.hidden=false;}else{el.hidden=true;}});document.querySelectorAll('[id="account-avatar-emoji"]').forEach(el=>{el.hidden=!!(p.photoURL||u.photoURL);el.textContent=p.avatar||'😀';});}catch(err){console.warn('Profile display refresh failed',err);}});}
-</script>
+
+
+
 <script>
 (function(){function restorePage(){try{const p=sessionStorage.getItem('vb-last-page');if(p&&document.getElementById('page-'+p)&&typeof window.showVibePage==='function')window.showVibePage(p);}catch(e){}}document.addEventListener('DOMContentLoaded',restorePage);window.addEventListener('pageshow',restorePage);setTimeout(restorePage,900);})();
 </script>
