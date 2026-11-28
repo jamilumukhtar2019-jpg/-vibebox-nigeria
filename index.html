@@ -568,8 +568,8 @@ const scrambleBank=[["NIGERIA","NRAIEG"],["DANFO","FODAN"],["JOLLOF","LOJOLF"],[
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
   getAuth, signInAnonymously, createUserWithEmailAndPassword,
-  signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider,
-  updateProfile, onAuthStateChanged, signOut
+  signInWithEmailAndPassword, signInWithPopup, signInWithRedirect,
+  getRedirectResult, GoogleAuthProvider, updateProfile, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getDatabase, ref, push, onValue, get, set, remove } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
@@ -708,37 +708,79 @@ document.addEventListener("click", async (event) => {
   const name = document.getElementById("account-name")?.value.trim();
   const email = document.getElementById("account-email")?.value.trim();
   const password = document.getElementById("account-password")?.value || "";
-  if (!name || !email || password.length < 6) { sayAccount("Enter your display name, email and a password of at least 6 characters."); return; }
-  button.disabled = true; sayAccount("Creating your account…");
+  if (!name || !email || password.length < 6) {
+    sayAccount("Enter your display name, a valid email and a password of at least 6 characters.");
+    return;
+  }
+  button.disabled = true;
+  sayAccount("Creating your account…");
   try {
     const result = await createUserWithEmailAndPassword(auth, email, password);
-    await updateProfile(result.user, { displayName: name });
-    await set(ref(db, "profiles/" + result.user.uid), {uid:result.user.uid,displayName:name,email:result.user.email||email,avatar:"😀",updatedAt:Date.now()});
-    sayAccount("Account created successfully. Welcome to VIBEBOX, " + name + "!");
-    showAccount(auth.currentUser); showVibePage("profile");
+    try { await updateProfile(result.user, { displayName: name }); }
+    catch (profileError) { console.warn("Display name could not be updated:", profileError); }
+    try {
+      await set(ref(db, "profiles/" + result.user.uid), {
+        uid: result.user.uid, displayName: name, email: result.user.email || email,
+        avatar: "😀", updatedAt: Date.now()
+      });
+    } catch (saveError) {
+      console.warn("Account created, but profile details could not be saved:", saveError);
+    }
+    sayAccount("Your account has been created. Welcome to VIBEBOX, " + name + "!");
+    showAccount(auth.currentUser);
+    showVibePage("profile");
   } catch (error) {
-    const messages = {"auth/email-already-in-use":"This email already has an account. Please sign in.","auth/weak-password":"Please choose a password of at least 6 characters.","auth/invalid-email":"Please enter a valid email address.","auth/operation-not-allowed":"Email/password registration is disabled in Firebase Authentication."};
-    sayAccount(messages[error.code] || ("Account creation failed: " + (error.code || error.message))); console.error("VIBEBOX registration error", error);
+    const messages = {
+      "auth/email-already-in-use":"This email already has an account. Please sign in.",
+      "auth/weak-password":"Please choose a password of at least 6 characters.",
+      "auth/invalid-email":"Please enter a valid email address.",
+      "auth/operation-not-allowed":"Email/password registration is disabled in Firebase Authentication.",
+      "auth/network-request-failed":"Network problem. Check your internet and try again."
+    };
+    sayAccount(messages[error.code] || ("Account creation failed: " + (error.code || error.message)));
+    console.error("VIBEBOX registration error", error);
   } finally { button.disabled = false; }
 }, true);
 
 window.vibeboxLogin = async function() {
  const email=document.getElementById("account-email")?.value.trim(),password=document.getElementById("account-password")?.value;
  const tell=msg=>document.querySelectorAll('[id="account-message"]').forEach(el=>el.textContent=msg);
- if(!email||!password){tell("Enter your email and password.");alert("Enter your email and password.");return;}
- try{tell("Signing in…");await signInWithEmailAndPassword(auth,email,password);tell("Welcome back!");showAccount(auth.currentUser);alert("Sign-in successful!");}
- catch(e){const msg=e.code==="auth/invalid-credential"?"Email or password is incorrect.":"Sign-in failed: "+(e.code||e.message);tell(msg);alert(msg);console.error(e);}
+ if(!email||!password){tell("Enter your email and password.");return;}
+ try{tell("Signing in…");await signInWithEmailAndPassword(auth,email,password);tell("Welcome back!");showAccount(auth.currentUser);}
+ catch(e){const msg=e.code==="auth/invalid-credential"?"Email or password is incorrect.":"Sign-in failed: "+(e.code||e.message);tell(msg);console.error(e);}
 };
-// The Account button calls this function directly.
 
 document.getElementById("account-google")?.addEventListener("click", async () => {
+  const button = document.getElementById("account-google");
   try {
-    sayAccount("Opening Google sign-in…");
+    button.disabled = true;
+    sayAccount("Connecting to Google…");
     await signInWithPopup(auth, new GoogleAuthProvider());
     sayAccount("You're signed in with Google!");
   } catch (error) {
-    sayAccount(error.code === "auth/popup-closed-by-user" ? "Google sign-in was cancelled." : "Google sign-in failed: " + error.message);
+    console.error("VIBEBOX Google sign-in error:", error);
+    if (["auth/popup-blocked", "auth/popup-closed-by-user", "auth/operation-not-supported-in-this-environment"].includes(error.code)) {
+      try {
+        sayAccount("Opening Google sign-in page…");
+        await signInWithRedirect(auth, new GoogleAuthProvider());
+        return;
+      } catch (redirectError) {
+        console.error("Google redirect sign-in error:", redirectError);
+        sayAccount("Google sign-in failed: " + (redirectError.code || redirectError.message));
+      }
+    } else {
+      sayAccount("Google sign-in failed: " + (error.code || error.message));
+    }
+  } finally {
+    button.disabled = false;
   }
+});
+
+getRedirectResult(auth).then((result) => {
+  if (result?.user) sayAccount("You're signed in with Google!");
+}).catch((error) => {
+  console.error("Google redirect result error:", error);
+  sayAccount("Google sign-in failed: " + (error.code || error.message));
 });
 
 document.getElementById("account-logout")?.addEventListener("click", async () => {
