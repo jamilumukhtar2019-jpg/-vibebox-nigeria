@@ -15,6 +15,9 @@
 /* VIBE GAMES arcade */
 .arcade{margin-top:42px;background:#101c35;color:#fff;border-radius:28px;padding:26px;overflow:hidden}.arcade-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.arcade-head h2{font-size:clamp(26px,4vw,38px);margin:6px 0;letter-spacing:-1px}.arcade-head p{color:#c7cee0;margin:0}.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}.game-tile{border-radius:20px;padding:18px;color:#101c35;display:flex;flex-direction:column;min-height:235px}.game-tile h3{font-size:21px;margin:8px 0}.game-tile p{margin:0 0 14px;line-height:1.5}.game-tile button{border:0;background:#101c35;color:white;border-radius:12px;padding:12px 15px;font-weight:900;cursor:pointer;margin-top:auto;align-self:flex-start}.game-area{margin-top:13px;background:#ffffffa8;border-radius:15px;padding:14px;min-height:40px}.game-area input{max-width:100%;padding:12px;border-radius:10px;border:1px solid #9ba6b6}.game-area button{margin:8px 5px 0 0}.game-score{font-weight:900;margin-top:9px}.arcade-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.arcade-tabs span{background:#263653;color:#e8ebf3;padding:8px 12px;border-radius:30px;font-size:12px;font-weight:800}.game-result{font-weight:850;margin-top:10px;min-height:20px}
 @media(max-width:650px){.game-grid{grid-template-columns:1fr}.arcade{padding:20px}}
+.media-compose{background:#263653;border:1px solid #52607b;border-radius:18px;padding:18px;margin:18px 0}.media-compose h3{margin:0 0 10px}.media-compose p{margin:6px 0 12px}.media-compose label{display:block;font-size:13px;font-weight:800;margin:12px 0 6px}.media-compose input,.media-compose textarea{display:block;width:100%;padding:12px;border:1px solid #71809a;border-radius:11px;background:#fff;color:#101c35;font:inherit}.media-compose textarea{resize:vertical}.media-compose .action{margin-top:12px}.media-note{font-size:12px;color:#d0d9eb!important}.media-feed-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:28px}.media-feed-head h3{margin:0}.media-refresh{border:1px solid #71809a;background:#263653;color:#fff;border-radius:10px;padding:9px 12px;font-weight:800}.media-post{background:#fff;color:#101c35;border-radius:16px;padding:16px;margin:12px 0}.media-post p{color:#344054;white-space:pre-wrap;overflow-wrap:anywhere}.media-post a{display:inline-block;color:#101c35;background:#d8ff58;text-decoration:none;font-weight:900;padding:10px 13px;border-radius:10px}
+@media(max-width:650px){.media-feed-head{align-items:flex-start;flex-direction:column}.media-refresh{width:100%}}
+
 </style>
 </head>
 <body>
@@ -85,7 +88,33 @@
 <article class="game-tile" style="background:#ff6fae"><div style="font-size:30px">🧩</div><h3>Word Scramble</h3><p>Unscramble the letters to reveal a Nigerian-flavoured word.</p><div class="game-area"><div id="scramble-word" style="font-size:24px;font-weight:950;letter-spacing:3px">—</div><input id="scramble-input" placeholder="Unscrambled word"><button onclick="checkScramble()">Check</button><button onclick="newScramble()">Shuffle word</button><div class="game-result" id="scramble-result"></div></div></article>
 </div></section>
 </div>
-<div class="page-view" id="page-entertainment"><section class="coming-panel"><div class="pill">🎬 ENTERTAINMENT</div><h2>Videos, music and creative challenges</h2><p>This will be the home for video posts, music challenges, creator content and media discovery.</p><p><strong>Coming next:</strong> video uploads, music challenge posts and reactions.</p></section></div>
+<div class="page-view" id="page-entertainment">
+<section class="coming-panel">
+ <div class="pill">🎬 VIBEBOX ENTERTAINMENT</div><h2>Watch, share and join the challenge</h2>
+ <p>Share a public video link or start a music challenge. Keep posts friendly and respect creators' rights.</p>
+ <div class="media-compose">
+  <h3>📹 Share a video</h3>
+  <label for="media-video-url">Public video link (YouTube, TikTok or other public URL)</label>
+  <input id="media-video-url" type="url" placeholder="https://…" autocomplete="url">
+  <label for="media-video-caption">Caption</label>
+  <textarea id="media-video-caption" maxlength="220" rows="2" placeholder="Tell everyone why they should watch…"></textarea>
+  <button type="button" class="action" id="media-video-post">Share video link</button>
+  <p class="media-note">This shares a link, not a copy of the video. Your post is currently saved on this device only.</p>
+ </div>
+ <div class="media-compose">
+  <h3>🎵 Start a music challenge</h3>
+  <p>Pick a song, set a fun task and invite the community to join.</p>
+  <label for="music-challenge-title">Challenge name</label>
+  <input id="music-challenge-title" maxlength="70" placeholder="e.g. 15-second dance challenge">
+  <label for="music-challenge-song">Song / sound</label>
+  <input id="music-challenge-song" maxlength="100" placeholder="Song title and artist">
+  <label for="music-challenge-caption">Challenge instructions</label>
+  <textarea id="music-challenge-caption" maxlength="220" rows="2" placeholder="What should participants do?"></textarea>
+  <button type="button" class="action" id="music-challenge-post">Launch challenge</button>
+ </div>
+ <div class="media-feed-head"><h3>✨ VIBEBOX media wall</h3><button type="button" class="media-refresh" id="media-clear">Clear my device posts</button></div>
+ <div id="media-feed" aria-live="polite"><p class="media-note">No media posts yet. Start the first vibe!</p></div>
+</section></div>
 <div class="page-view" id="page-live"><section class="coming-panel"><div class="pill">🔴 VIBEBOX LIVE</div><h2>Go live. Watch live. Connect.</h2><p>This dedicated page is reserved for live video streaming and live audience interaction.</p><p><strong>Coming next:</strong> live rooms, host profiles and viewer chat.</p></section></div>
 <div class="page-view" id="page-settings"><section class="coming-panel"><div class="pill">⚙️ SETTINGS & ACCOUNT</div><h2>Account access</h2><p>Create your VIBEBOX account or sign in with email or Google. After signing in, visit Profile to edit your member details.</p>  <div id="account-signed-out">
     <label for="account-name" style="display:block;margin:12px 0 6px;font-weight:800">Display name (for new accounts)</label>
@@ -219,6 +248,42 @@ function getCommunityPosts(){try{return JSON.parse(localStorage.getItem(COMMUNIT
 function renderCommunityFeed(){const feed=document.getElementById("community-feed");if(!feed)return;const posts=getCommunityPosts();feed.replaceChildren();if(!posts.length){const empty=document.createElement("p");empty.textContent="No posts yet. Be the first to start the vibe!";empty.style.color="#64748b";feed.appendChild(empty);return;}posts.slice(0,20).forEach(post=>{const card=document.createElement("article");card.style.cssText="padding:13px;margin:10px 0;border:1px solid #e2e8f0;border-radius:15px;background:#f8fafc";const head=document.createElement("div");head.style.cssText="font-weight:900;color:#172554";head.textContent=post.name+" · "+new Date(post.created).toLocaleString();const body=document.createElement("p");body.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;margin:9px 0";body.textContent=post.text;const like=document.createElement("button");like.type="button";like.textContent="💚 Like ("+(post.likes||0)+")";like.onclick=()=>{const all=getCommunityPosts();const item=all.find(x=>x.id===post.id);if(item){item.likes=(item.likes||0)+1;localStorage.setItem(COMMUNITY_KEY,JSON.stringify(all));renderCommunityFeed();}};card.append(head,body,like);feed.appendChild(card);});}
 function publishCommunityPost(){const nameEl=document.getElementById("community-name"),postEl=document.getElementById("community-post"),msg=document.getElementById("community-message");const value=postEl.value.trim();if(!value){msg.textContent="Write something before posting.";return;}const posts=getCommunityPosts();posts.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:nameEl.value.trim().slice(0,24)||"Vibe Creator",text:value,created:new Date().toISOString(),likes:0});try{localStorage.setItem(COMMUNITY_KEY,JSON.stringify(posts.slice(0,50)));}catch(e){msg.textContent="Could not save this post. Check your device storage.";return;}postEl.value="";document.getElementById("community-count").textContent="0/500";msg.textContent="✨ Your post has been added to your local Vibe Lounge.";renderCommunityFeed();}
 document.getElementById("community-post").addEventListener("input",e=>{document.getElementById("community-count").textContent=e.target.value.length+"/500"});renderCommunityFeed();
+// VIBEBOX Entertainment: device-local video links and music challenges
+const MEDIA_KEY="vibebox-media-posts-v1";
+function readMediaPosts(){try{return JSON.parse(localStorage.getItem(MEDIA_KEY)||"[]")}catch(e){return []}}
+function renderMediaPosts(){
+ const feed=document.getElementById("media-feed");if(!feed)return;
+ const posts=readMediaPosts();feed.replaceChildren();
+ if(!posts.length){const empty=document.createElement("p");empty.className="media-note";empty.textContent="No media posts yet. Start the first vibe!";feed.appendChild(empty);return;}
+ posts.slice(0,30).forEach(post=>{
+  const card=document.createElement("article");card.className="media-post";
+  const heading=document.createElement("strong");heading.textContent=(post.type==="video"?"📹 Video share":"🎵 Music challenge")+" · "+new Date(post.created).toLocaleString();
+  const title=document.createElement("h3");title.textContent=post.title||"Community share";
+  const details=document.createElement("p");details.textContent=post.details||"";
+  card.append(heading,title,details);
+  if(post.url){const link=document.createElement("a");link.href=post.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open video ↗";card.append(link);}
+  feed.append(card);
+ });
+}
+document.getElementById("media-video-post")?.addEventListener("click",()=>{
+ const urlField=document.getElementById("media-video-url"),captionField=document.getElementById("media-video-caption");
+ const raw=urlField.value.trim();let parsed;
+ try{parsed=new URL(raw)}catch(e){alert("Please enter a complete public video link.");return;}
+ if(!["http:","https:"].includes(parsed.protocol)){alert("Please use a public http or https link.");return;}
+ const posts=readMediaPosts();posts.unshift({type:"video",title:captionField.value.trim()||"Watch this video",details:captionField.value.trim(),url:parsed.href,created:Date.now()});
+ try{localStorage.setItem(MEDIA_KEY,JSON.stringify(posts.slice(0,50)));urlField.value="";captionField.value="";renderMediaPosts();}catch(e){alert("Could not save this post on your device.");}
+});
+document.getElementById("music-challenge-post")?.addEventListener("click",()=>{
+ const title=document.getElementById("music-challenge-title").value.trim(),song=document.getElementById("music-challenge-song").value.trim(),instructions=document.getElementById("music-challenge-caption").value.trim();
+ if(!title||!song||!instructions){alert("Please fill in the challenge name, song and instructions.");return;}
+ const posts=readMediaPosts();posts.unshift({type:"challenge",title,details:"Song: "+song+"\nChallenge: "+instructions,created:Date.now()});
+ try{localStorage.setItem(MEDIA_KEY,JSON.stringify(posts.slice(0,50)));document.getElementById("music-challenge-title").value="";document.getElementById("music-challenge-song").value="";document.getElementById("music-challenge-caption").value="";renderMediaPosts();}catch(e){alert("Could not save this challenge on your device.");}
+});
+document.getElementById("media-clear")?.addEventListener("click",()=>{
+ if(confirm("Clear all VIBEBOX media posts saved on this device?")){localStorage.removeItem(MEDIA_KEY);renderMediaPosts();}
+});
+renderMediaPosts();
+
 // Arcade mini-games (self-contained; no external libraries)
 let tapTimer=null,tapCount=0,tapActive=false;function startTapRush(){if(tapActive)return;tapCount=0;tapActive=true;document.getElementById("tap-score").textContent="Taps: 0";const area=document.getElementById("tap-area");area.querySelector("button").textContent="TAP ME!";area.querySelector("button").onclick=function(){if(tapActive){tapCount++;document.getElementById("tap-score").textContent="Taps: "+tapCount;}};document.getElementById("tap-result").textContent="Go!";tapTimer=setTimeout(()=>{tapActive=false;area.querySelector("button").textContent="Play again";area.querySelector("button").onclick=startTapRush;document.getElementById("tap-result").textContent="Time! You scored "+tapCount+" taps.";if(tapCount>=20)done(6)},10000);}
 let targetNumber=0,guessLeft=5;function resetGuess(){targetNumber=Math.floor(Math.random()*20)+1;guessLeft=5;document.getElementById("guess-input").value="";document.getElementById("guess-result").textContent="5 tries remaining."; }resetGuess();function guessNumber(){const n=Number(document.getElementById("guess-input").value),out=document.getElementById("guess-result");if(!n||n<1||n>20){out.textContent="Enter a number from 1 to 20.";return;}guessLeft--;if(n===targetNumber){out.textContent="🎉 Correct! You found it.";done(7);resetGuess();}else if(guessLeft<=0){out.textContent="Out of tries! The number was "+targetNumber+". Start a new game."; }else out.textContent=(n<targetNumber?"Too low!":"Too high!")+" "+guessLeft+" tries left.";}
@@ -233,7 +298,6 @@ import {
   updateProfile, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getDatabase, ref, push, onValue, get, set } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBsX-Ly_SLRySOjx8ERanWmoB_pWE2Fcps",
@@ -260,6 +324,8 @@ function showAccount(user) {
   const permanentUser = user && !user.isAnonymous;
   signedOut.hidden = !!permanentUser;
   signedIn.hidden = !permanentUser;
+  const profileLoginNote = document.getElementById("account-profile-login-note");
+  if (profileLoginNote) profileLoginNote.hidden = !!permanentUser;
   if (permanentUser) {
     document.getElementById("account-display-name").textContent = user.displayName || "VIBEBOX member";
     document.getElementById("account-user-email").textContent = user.email || "";
