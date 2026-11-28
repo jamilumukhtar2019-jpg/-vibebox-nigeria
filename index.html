@@ -901,6 +901,8 @@ document.getElementById("account-logout")?.addEventListener("click", async () =>
 
 onAuthStateChanged(auth, async (user) => {
   showAccount(user);
+  addVibeboxDemoMembers();
+  renderFriendSuggestions();
   if (user) {
     if (!window.vibeboxFeedStarted) {
       window.vibeboxFeedStarted = true;
