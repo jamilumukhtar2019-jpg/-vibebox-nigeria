@@ -3574,3 +3574,12 @@ onAuthStateChanged(auth,u=>{if(u&&!u.isAnonymous)profileSync(u).catch(()=>{});})
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",restore,{once:true});else setTimeout(restore,0);
 })();
 </script>
+
+<!-- VIBEBOX profile identity and page restore hardening -->
+<script type="module">
+import {getApps,getApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";import {getDatabase,ref,get} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+const app=getApps().length?getApp():null;if(app){const auth=getAuth(app),db=getDatabase(app);onAuthStateChanged(auth,async u=>{if(!u||u.isAnonymous)return;const setText=(id,v)=>document.querySelectorAll('[id="'+id+'"]').forEach(e=>e.textContent=v);setText('account-display-name',u.displayName||u.email?.split('@')[0]||'VIBEBOX member');setText('account-user-email',u.email||'');setText('vb-profile-title',u.displayName||'Your profile');document.querySelectorAll('[id="account-signed-in"]').forEach(e=>e.hidden=false);document.querySelectorAll('[id="account-signed-out"]').forEach(e=>e.hidden=true);try{const s=await get(ref(db,'profiles/'+u.uid));const p=s.exists()?s.val():{};setText('account-user-handle',p.username?'@'+p.username:'Choose your username');setText('profile-bio-preview',p.bio||'Add a short bio to introduce yourself.');document.querySelectorAll('[id="account-avatar"]').forEach(el=>{const url=p.photoURL||u.photoURL;if(url){el.src=url;el.hidden=false;}else{el.hidden=true;}});document.querySelectorAll('[id="account-avatar-emoji"]').forEach(el=>{el.hidden=!!(p.photoURL||u.photoURL);el.textContent=p.avatar||'😀';});}catch(err){console.warn('Profile display refresh failed',err);}});}
+</script>
+<script>
+(function(){function restorePage(){try{const p=sessionStorage.getItem('vb-last-page');if(p&&document.getElementById('page-'+p)&&typeof window.showVibePage==='function')window.showVibePage(p);}catch(e){}}document.addEventListener('DOMContentLoaded',restorePage);window.addEventListener('pageshow',restorePage);setTimeout(restorePage,900);})();
+</script>
