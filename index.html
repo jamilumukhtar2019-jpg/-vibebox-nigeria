@@ -166,4 +166,107 @@ let tapTimer=null,tapCount=0,tapActive=false;function startTapRush(){if(tapActiv
 let targetNumber=0,guessLeft=5;function resetGuess(){targetNumber=Math.floor(Math.random()*20)+1;guessLeft=5;document.getElementById("guess-input").value="";document.getElementById("guess-result").textContent="5 tries remaining."; }resetGuess();function guessNumber(){const n=Number(document.getElementById("guess-input").value),out=document.getElementById("guess-result");if(!n||n<1||n>20){out.textContent="Enter a number from 1 to 20.";return;}guessLeft--;if(n===targetNumber){out.textContent="🎉 Correct! You found it.";done(7);resetGuess();}else if(guessLeft<=0){out.textContent="Out of tries! The number was "+targetNumber+". Start a new game."; }else out.textContent=(n<targetNumber?"Too low!":"Too high!")+" "+guessLeft+" tries left.";}
 let mathA=0,mathB=0,mathOp="+",mathAns=0;function newMath(){mathA=Math.floor(Math.random()*20)+1;mathB=Math.floor(Math.random()*20)+1;mathOp=Math.random()<.5?"+":"−";mathAns=mathOp==="+"?mathA+mathB:mathA-mathB;document.getElementById("math-question").textContent=mathA+" "+mathOp+" "+mathB+" = ?";document.getElementById("math-input").value="";document.getElementById("math-result").textContent="";}newMath();function checkMath(){const v=document.getElementById("math-input").value,out=document.getElementById("math-result");if(v===""){out.textContent="Enter an answer first.";return;}if(Number(v)===mathAns){out.textContent="Correct! 🌟";done(8);newMath();}else out.textContent="Not quite—try again!";}
 const scrambleBank=[["NIGERIA","NRAIEG"],["DANFO","FODAN"],["JOLLOF","LOJOLF"],["VIBES","SEBIV"],["LAGOS","GASOL"],["MUSIC","CISUM"]];let scrambleAnswer="";function newScramble(){let item=scrambleBank[Math.floor(Math.random()*scrambleBank.length)];scrambleAnswer=item[0];let s=item[1];if(s===scrambleAnswer)s=s.split("").reverse().join("");document.getElementById("scramble-word").textContent=s;document.getElementById("scramble-input").value="";document.getElementById("scramble-result").textContent="";}newScramble();function checkScramble(){let v=document.getElementById("scramble-input").value.trim().toUpperCase(),out=document.getElementById("scramble-result");if(v===scrambleAnswer){out.textContent="Correct! You're sharp. 🎉";done(9);newScramble();}else out.textContent="Not yet—keep trying!";}
-</script></body></html>
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getDatabase,
+  ref,
+  push,
+  onValue
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBsX-Ly_SLRySOjx8ERanWmoB_pWE2Fcps",
+  authDomain: "vibebox-nigeria.firebaseapp.com",
+  databaseURL: "https://vibebox-nigeria-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "vibebox-nigeria",
+  storageBucket: "vibebox-nigeria.firebasestorage.app",
+  messagingSenderId: "585386703481",
+  appId: "1:585386703481:web:5cd42334320c4ace7672a8",
+  measurementId: "G-KGTB47W39V"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const postsRef = ref(db, "community/posts");
+
+signInAnonymously(auth).then(() => {
+  console.log("VIBEBOX Firebase connected");
+
+  onValue(postsRef, (snapshot) => {
+    const feed = document.getElementById("community-feed");
+    if (!feed) return;
+
+    const posts = [];
+    snapshot.forEach((child) => {
+      posts.push({ id: child.key, ...child.val() });
+    });
+
+    posts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    feed.replaceChildren();
+
+    if (!posts.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "No posts yet. Be the first to start the vibe!";
+      feed.appendChild(empty);
+      return;
+    }
+
+    posts.slice(0, 20).forEach((post) => {
+      const item = document.createElement("div");
+      item.style.padding = "12px";
+      item.style.marginBottom = "10px";
+      item.style.borderRadius = "12px";
+      item.style.background = "rgba(255,255,255,0.08)";
+
+      const author = document.createElement("strong");
+      author.textContent = post.author || "VIBEBOX user";
+
+      const message = document.createElement("p");
+      message.textContent = post.message || "";
+
+      item.append(author, message);
+      feed.appendChild(item);
+    });
+  }, (error) => {
+    console.error("VIBEBOX feed error:", error);
+  });
+
+  window.publishCommunityPost = async function () {
+    const input = document.getElementById("community-post");
+    const status = document.getElementById("community-status");
+    const message = input?.value.trim();
+
+    if (!message) {
+      if (status) status.textContent = "Please write something first.";
+      return;
+    }
+
+    const authorInput = document.getElementById("community-name");
+    const author = authorInput?.value.trim() || "VIBEBOX user";
+
+    try {
+      await push(postsRef, {
+        author,
+        message,
+        createdAt: Date.now()
+      });
+
+      input.value = "";
+      if (status) status.textContent = "Your post has been shared with the VIBEBOX community!";
+    } catch (error) {
+      console.error(error);
+      if (status) status.textContent = "Could not publish. Please try again.";
+    }
+  };
+}).catch((error) => {
+  console.error("VIBEBOX sign-in error:", error);
+  const status = document.getElementById("community-status");
+  if (status) status.textContent = "Community connection failed. Please refresh and try again.";
+});
+ </script>,
+</body>
+</html>
