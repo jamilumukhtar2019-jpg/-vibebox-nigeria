@@ -289,41 +289,48 @@ document.getElementById("account-logout")?.addEventListener("click", async () =>
 
 onAuthStateChanged(auth, async (user) => {
   showAccount(user);
-  if (!user) {
-    try { await signInAnonymously(auth); }
-    catch (error) { console.error("VIBEBOX anonymous sign-in error:", error); sayAccount("Community sign-in failed. Refresh and try again."); }
-  }
-});
-
-onValue(postsRef, (snapshot) => {
-  const feed = document.getElementById("community-feed");
-  if (!feed) return;
-  const posts = [];
-  snapshot.forEach((child) => posts.push({ id: child.key, ...child.val() }));
-  posts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  feed.replaceChildren();
-  if (!posts.length) {
-    const empty = document.createElement("p");
-    empty.textContent = "No posts yet. Be the first to start the vibe!";
-    empty.style.color = "#64748b";
-    feed.appendChild(empty);
+  if (user) {
+    if (!window.vibeboxFeedStarted) {
+      window.vibeboxFeedStarted = true;
+      startCommunityFeedListener();
+    }
     return;
   }
-  posts.slice(0, 20).forEach((post) => {
-    const item = document.createElement("article");
-    item.style.cssText = "padding:13px;margin:10px 0;border:1px solid #e2e8f0;border-radius:15px;background:#f8fafc;color:#101c35";
-    const author = document.createElement("strong");
-    author.textContent = post.author || "VIBEBOX user";
-    const message = document.createElement("p");
-    message.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;margin:9px 0";
-    message.textContent = post.message || "";
-    item.append(author, message);
-    feed.appendChild(item);
-  });
-}, (error) => {
-  console.error("VIBEBOX feed error:", error);
-  sayAccount("Community feed could not load. Please refresh.");
+  try { await signInAnonymously(auth); }
+  catch (error) { console.error("VIBEBOX anonymous sign-in error:", error); sayAccount("Community sign-in failed. Refresh and try again."); }
 });
+
+function startCommunityFeedListener() {
+  onValue(postsRef, (snapshot) => {
+    const feed = document.getElementById("community-feed");
+    if (!feed) return;
+    const posts = [];
+    snapshot.forEach((child) => posts.push({ id: child.key, ...child.val() }));
+    posts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    feed.replaceChildren();
+    if (!posts.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "No posts yet. Be the first to start the vibe!";
+      empty.style.color = "#64748b";
+      feed.appendChild(empty);
+      return;
+    }
+    posts.slice(0, 20).forEach((post) => {
+      const item = document.createElement("article");
+      item.style.cssText = "padding:13px;margin:10px 0;border:1px solid #e2e8f0;border-radius:15px;background:#f8fafc;color:#101c35";
+      const author = document.createElement("strong");
+      author.textContent = post.author || "VIBEBOX user";
+      const message = document.createElement("p");
+      message.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;margin:9px 0";
+      message.textContent = post.message || "";
+      item.append(author, message);
+      feed.appendChild(item);
+    });
+  }, (error) => {
+    console.error("VIBEBOX feed error:", error);
+    sayAccount("Community feed could not load. Please refresh.");
+  });
+}
 
 window.publishCommunityPost = async function () {
   const input = document.getElementById("community-post");
